@@ -1,0 +1,44 @@
+{
+  "blocked": [
+    {
+      "repo": "electron-react-boilerplate/electron-react-boilerplate",
+      "reason": "A developer template or example, not an app for store visitors"
+    },
+    {
+      "repo": "ptkdev-boilerplate/svelte-electron-boilerplate",
+      "reason": "A developer template or example, not an app for store visitors"
+    },
+    {
+      "repo": "fridzema/oxide-dock",
+      "reason": "A developer template or example, not an app for store visitors"
+    },
+    {
+      "repo": "thecodingmontana/tauri-tanstarter",
+      "reason": "A developer template or example, not an app for store visitors"
+    },
+    {
+      "repo": "agmmnn/tauri-ui",
+      "reason": "A developer template or example, not an app for store visitors"
+    },
+    {
+      "repo": "RealChuan/Qt-App",
+      "reason": "A developer template or example, not an app for store visitors"
+    },
+    {
+      "repo": "type-wolf/electron-react-desktop-app",
+      "reason": "A developer template or example, not an app for store visitors"
+    },
+    {
+      "repo": "1837620622/windsurf-unlimited-cknb",
+      "reason": "Its description advertises a cracked version that removes device limits"
+    },
+    {
+      "repo": "ZyqGitHub1/h-player-v2",
+      "reason": "Tagged as adult content"
+    },
+    {
+      "repo": "javinizer/javinizer-go",
+      "reason": "Describes itself as for adult content (NSFW)"
+    }
+  ]
+}

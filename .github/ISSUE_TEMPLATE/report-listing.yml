@@ -1,0 +1,15 @@
+name: Report a listing
+description: Tell us about a harmful, misleading or broken app listing
+title: "Listing report: "
+body:
+  - type: markdown
+    attributes:
+      value: This page is public. Do not post passwords or private information.
+  - type: input
+    id: repo
+    attributes: {label: GitHub project, placeholder: owner/project}
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: "What is wrong?"}
+    validations: {required: true}

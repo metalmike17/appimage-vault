@@ -1,0 +1,7 @@
+{
+  "repo": "metalmike17/Ghostwire-OSINT",
+  "name": "GHOSTWIRE",
+  "description": "An OSINT toolkit for looking up usernames, email, phone numbers, domains and breaches.",
+  "category": "Security",
+  "beta": true
+}

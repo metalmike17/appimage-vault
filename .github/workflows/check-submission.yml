@@ -1,0 +1,35 @@
+# Runs the automatic checks on every proposed change. It has read-only access and no private keys.
+# Passing does not merge anything: a code owner still has to approve and merge.
+name: Check submission
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the trusted copy (current main branch)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+      - name: Get the proposed files (read only, never run)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: proposed
+          persist-credentials: false
+      - name: Run the checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPIMAGEVAULT_TOKEN: ${{ github.token }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api --paginate "repos/$REPO/pulls/$NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)' > changed.txt
+          python3 -I trusted/tools/check_submission.py --pr-dir proposed --changed changed.txt --author "$AUTHOR"

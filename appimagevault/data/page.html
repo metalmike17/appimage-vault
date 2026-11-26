@@ -1,0 +1,271 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>AppImage Vault</title><style>
+:root{--ink:#0F1218;--panel:#181D29;--raise:#202737;--line:#2C3447;--cyan:#45CBD0;--teal-lo:#1C93A8;--teal-hi:#5CE6E0;--slate:#7E8BA6;--ok:#5CE6E0;--watch:#E5C07B;--fail:#F0808C;--fg:#E8EBF0;--dim:#AEB8CC;--font:system-ui,-apple-system,"Segoe UI","Noto Sans",sans-serif}
+*{box-sizing:border-box}html{background:var(--ink)}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--fg);font:15px/1.5 var(--font);background:linear-gradient(155deg,#1B2131 0,var(--ink) 560px) fixed,var(--ink)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;height:72px;padding:0 28px;background:rgba(18,22,32,.96)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+#logo{display:flex}#logo svg{width:44px;height:44px}
+h1{margin:0;font:750 23px var(--font);letter-spacing:-.01em;color:#fff}
+.sub{color:var(--dim);font-size:13px}#sum{margin-left:auto;color:var(--dim);font-size:13px}
+button{color:var(--fg);font:550 13px var(--font);padding:7px 15px;border-radius:9px;cursor:pointer;border:1px solid var(--line);background:var(--raise);transition:background .15s,border-color .15s}
+button:hover{background:#29324A;border-color:#414C66}button:disabled{opacity:.45;cursor:wait}
+button.on{color:#fff;border-color:rgba(69,203,208,.6);background:rgba(69,203,208,.15)}
+button.go{color:#08171C;border-color:transparent;background:linear-gradient(180deg,var(--teal-hi),#2FB4C0);font-weight:650}button.go:hover{background:linear-gradient(180deg,#7BEEE9,#42C4CE);border-color:transparent}
+button.danger{color:var(--fail);border-color:rgba(240,114,130,.45)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+input,select{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:14px var(--font)}
+input:focus{border-color:var(--cyan);outline:none}input[type=checkbox]{accent-color:var(--cyan)}
+#layout{display:flex;align-items:flex-start}
+#side{flex:none;width:224px;height:100vh;position:sticky;top:0;display:flex;flex-direction:column;overflow-y:auto;padding:18px 12px 14px;background:#0B0E14;border-right:1px solid var(--line)}
+#brand{display:flex;align-items:center;gap:10px;padding:2px 6px 0}#logo svg{width:36px;height:36px}#brand h1{font-size:15.5px;line-height:1.25;white-space:nowrap}#brand small{display:block;color:var(--dim);font-size:12px;font-weight:400}
+#tabs,#foot{display:flex;flex-direction:column;gap:4px}#tabs{margin-top:26px}#foot{margin-top:auto;padding-top:24px}
+#side button{display:flex;align-items:center;gap:12px;width:100%;height:42px;flex:none;padding:0 12px;text-align:left;font-size:14px;font-weight:500;color:var(--dim);border-color:transparent;background:none}
+#side button:hover{color:var(--fg);background:var(--panel)}#side button.on{color:#fff;font-weight:650;background:rgba(69,203,208,.14)}#side button.on svg{color:var(--cyan)}
+#side button svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#side button span{flex:1}
+#side button b{min-width:22px;padding:0 6px;border-radius:999px;font-size:11.5px;line-height:20px;text-align:center;color:#08171C;background:var(--cyan)}
+#ver{padding:8px 12px 0;color:var(--slate);font-size:12px}
+#content{flex:1;min-width:0}
+#searchbox{position:relative;width:100%;max-width:520px}#searchbox svg{position:absolute;left:15px;top:50%;width:16px;height:16px;margin-top:-8px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round}
+#q{width:100%;border-radius:999px;padding-left:42px}
+.pagehead{padding:6px 28px 0}.pagehead h2{margin:0;font-size:22px}.pagehead .hint{margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px}.chips button{border-radius:999px;padding:5px 14px;color:var(--dim)}.chips button.on{color:#fff}.chips small{margin-left:6px;font-size:11.5px;opacity:.7}
+#settings{max-width:776px;padding:16px 28px}#settings label{display:flex;align-items:center;gap:9px;cursor:pointer}#settings input[type=checkbox]{width:16px;height:16px;margin:0}#settings .hint{margin:4px 0 14px}#settings .panel>.hint:first-of-type{margin-top:0}#settings label+.hint{padding-left:25px}
+#home{padding:20px 28px 28px}#home h2{margin:0;font-size:18px}.sechead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 12px}.sechead:first-child{margin-top:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:18px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(69,203,208,.12),transparent 60%),var(--panel)}.tile:hover{border-color:rgba(69,203,208,.55)}
+.tile b{font-size:16px}.tile span{color:var(--dim);font-size:13px;font-weight:400}.tile small{color:var(--cyan);font-size:12.5px;margin-top:auto}.tile .icons{display:flex;gap:8px;padding:4px 0}.tile .ico{width:34px;height:34px;border-radius:8px;font-size:14px}
+.hint{margin:4px 0 0;color:var(--dim);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px}
+.banner{padding:22px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(92,230,224,.14),rgba(28,147,168,.10) 45%,rgba(126,139,166,.10)),var(--panel)}.banner .grid{margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}.banner .card{background:rgba(15,18,24,.72)}.banner h2{color:#fff}.banner .ico{width:60px;height:60px}
+#note{padding:12px 28px 0;color:var(--watch);font-size:13px}#note.bad{color:var(--fail)}
+#count:empty{display:none}#count{padding:18px 28px 0;color:var(--dim);font-size:13px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:16px;padding:14px 28px 24px}
+.card{display:flex;flex-direction:column;gap:11px;padding:18px;border-radius:14px;cursor:pointer;border:1px solid var(--line);background:var(--panel);transition:border-color .15s,transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);border-color:rgba(69,203,208,.5);box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.top{display:flex;gap:12px;align-items:center;min-width:0}.ico{position:relative;flex:none;width:48px;height:48px;border-radius:11px;overflow:hidden;display:grid;place-items:center;background:var(--raise);font:700 20px var(--font);color:var(--dim)}
+.ico img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--raise)}
+.name{font-weight:650;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.by{color:var(--dim);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.grow{flex:1;min-width:0}
+.desc{color:#BEC6D6;font-size:13.5px;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.meta{display:flex;gap:16px;font-size:12.5px;color:var(--dim);flex-wrap:wrap}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.card .foot{margin-top:auto}.info{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.badge{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);padding:2px 9px;border-radius:999px;white-space:nowrap;background:var(--raise)}
+.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--cyan)}
+.badge.beta{color:var(--watch);border:1px solid currentColor}.badge.beta:before{display:none}
+#contribute{margin:8px 28px 34px;padding:22px 24px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}#contribute h2{margin:0 0 6px;font-size:18px}#contribute p{margin:0 0 14px;color:var(--dim);font-size:13.5px;max-width:760px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.prog{height:7px;border-radius:4px;background:var(--raise);overflow:hidden;min-width:110px;flex:1}.prog i{display:block;height:100%;background:var(--cyan)}
+main.detail{display:block;max-width:1000px;margin:0 auto}
+.panel{margin-bottom:16px;padding:20px 24px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.panel h2{margin:0 0 12px;font-size:15px;font-weight:650}.panel p{overflow-wrap:anywhere}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px 22px}.fact small{display:block;color:var(--dim);font-size:12px}.fact b{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.warn{color:var(--watch);font-size:13.5px}
+dialog{max-width:min(520px,92vw);padding:22px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:14px}dialog::backdrop{background:rgba(5,7,12,.65)}dialog h2{margin:0;font-size:18px}dialog p{overflow-wrap:anywhere}
+.top.big .ico{width:64px;height:64px}.top.big .name{font-size:22px}.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0 16px}
+.shots{display:flex;gap:12px;overflow-x:auto;padding-top:10px}.shots img{height:300px;max-width:100%;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:var(--ink)}
+.checks{list-style:none;margin:0;padding:0}.checks li{padding:4px 0 4px 24px;position:relative}.checks li:before{position:absolute;left:0}.checks .ok:before{content:"✓";color:var(--ok)}.checks .bad:before{content:"!";color:var(--fail);font-weight:700}.checks .unknown:before{content:"?";color:var(--watch)}
+details summary{cursor:pointer}.panel details+details{margin-top:14px}
+#more{display:block;margin:0 auto 34px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);opacity:0;z-index:20;max-width:90vw;padding:11px 20px;border-radius:10px;font-size:13.5px;background:var(--raise);border:1px solid #414C66;box-shadow:0 12px 30px rgba(0,0,0,.45);transition:all .25s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:#39435C;border-radius:5px}
+@media(max-width:820px){#layout{display:block}#side{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px 16px}#tabs,#foot{flex-direction:row;overflow-x:auto;margin-top:10px;padding-top:0}#side button{width:auto;white-space:nowrap;height:38px}#ver{display:none}}
+@media(max-width:600px){header,main,#home,.pagehead,#settings{padding-left:16px;padding-right:16px}header{position:static}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div id=layout><nav id=side aria-label=Main><div id=brand><span id=logo aria-hidden=true><!--logo--></span><h1>AppImage Vault<small>Apps in one file</small></h1></div>
+<div id=tabs></div><div id=foot></div></nav>
+<div id=content><header><div id=searchbox><svg viewBox="0 0 24 24" aria-hidden=true><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM16 16l4.5 4.5"/></svg><input id=q type=search placeholder="Search apps, authors or topics   ( / )" aria-label=Search></div></header>
+<div id=pagehead class=pagehead hidden></div>
+<div id=settings hidden><section class=panel><h2>App list</h2><p class=hint id=sum></p><button data-act=refresh id=refresh>Refresh app list</button></section>
+<section class=panel><h2>What the store shows</h2><p class=hint>These choices are saved. Installed apps and their updates are always shown.</p>
+<label><input type=checkbox data-setting=hide_community> Hide community builds</label><p class=hint>Hides the ones AppImage Vault recognizes. Some may be missed.</p>
+<label><input type=checkbox data-setting=hide_previews> Hide preview versions</label><p class=hint>Hides releases marked as previews.</p>
+<label><input type=checkbox data-setting=hide_old> Hide older releases</label><p class=hint>Hides apps with no newer AppImage release in over two years.</p>
+<label><input type=checkbox data-setting=download_check_only> Only show apps with a download check</label><p class=hint>A download check confirms the file arrived intact. It does not mean the app is safe.</p></section>
+<section class=panel><h2>Your files</h2><p class=hint>Installed apps are saved in your App Images folder.</p><button data-act=folder>Open App Images folder</button></section>
+<section class=panel><h2>About</h2><div id=about></div></section></div>
+<div id=note hidden></div><div id=count></div><div id=home hidden></div><main id=out></main><button id=more data-act=more hidden>Load more</button>
+<footer id=contribute></footer></div></div><div id=toast role=status></div>
+<dialog id=dlg><h2>The app did not open</h2><p id=why></p><p class=hint id=whylog></p><div class=btns><button id=whyhelp data-act=repo>Open the project page</button><button data-act=closedlg>Close</button></div></dialog>
+<script>
+const T=new URLSearchParams(location.search).get('t'),$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
+const mb=n=>n>=1e9?(n/1e9).toFixed(1)+' GB':(n/1e6).toFixed(n<1e7?1:0)+' MB';
+const date=t=>new Date(t*1000).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+const ago=t=>{const d=Math.max(0,(Date.now()/1000-t)/86400);return d<1?'today':d<2?'yesterday':d<60?Math.floor(d)+' days ago':d<730?Math.floor(d/30.4)+' months ago':Math.floor(d/365)+' years ago'};
+const CATS=['Games','AI','Media','Graphics','Developer','Internet','Office','Security','System','Education','Utilities'];
+// The sidebar: name, label and a 24x24 line icon
+const NAV=[['home','Discover','M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+ ['top','Browse','M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
+ ['lib','Installed','M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM8 12l3 3l5-6'],
+ ['updates','Updates','M12 4v11M7 11l5 5l5-5M5 20h14']];
+const SETTINGS=['settings','Settings','M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5'];
+const SORTS={top:'Top',fresh:'Recently updated',popular:'Most downloaded',stars:'Most starred'};
+// Apps the saved settings leave visible. Installed apps and updates are never filtered.
+const prefs=()=>ST.settings||{},filtering=()=>Object.values(prefs()).some(Boolean);
+const visible=a=>{const s=prefs();return !(s.download_check_only&&!a.sha256||s.hide_community&&a.community_build||s.hide_previews&&a.prerelease||s.hide_old&&isOld(a))};
+function about(){const on=ST.contribute,h=`<p><b>AppImage Vault</b>${ST.version?` · version ${esc(ST.version)}`:''}</p>
+<p class=hint>Copyright 2026 metalmike17. Free software under the GNU General Public License, version 3 (GPL-3.0), without any warranty.</p>
+<p class=hint>The AppImage download includes Python, Qt and other open-source software. Their notices are inside it, and THIRD-PARTY-NOTICES.md in the project explains where to find them.</p>
+<p class=hint>AppImage Vault is not an official project of the AppImage team. Listed apps, their names and icons belong to their own makers and have their own licenses. The store has not safety-reviewed them.</p>
+<div class=btns><button data-act=about data-which=license>Read the license</button><button data-act=contribute data-which=project ${on?'':'disabled'}>Project page${on?'':' · Coming soon'}</button></div>`;
+ if($('about').dataset.html!==h){$('about').dataset.html=h;$('about').innerHTML=h}
+ for(const box of document.querySelectorAll('[data-setting]'))box.checked=!!prefs()[box.dataset.setting]}
+const outdated=()=>APPS.filter(a=>{const r=ST.installed[a.id];return r&&!r.missing&&r.version!==a.version});
+function sidebar(){const here=tab in SORTS?'top':tab==='col'?'home':tab,n=outdated().length;
+ const b=([k,label,icon])=>`<button data-tab=${k} class="${k===here?'on':''}" ${k===here?'aria-current=page':''}><svg viewBox="0 0 24 24" aria-hidden=true><path d="${icon}"/></svg><span>${label}</span>${k==='updates'&&n?`<b>${n}</b>`:''}</button>`;
+ for(const [id,h] of [['tabs',NAV.map(b).join('')],['foot',b(SETTINGS)+(ST.version?`<div id=ver>Version ${esc(ST.version)}</div>`:'')]])
+  if($(id).dataset.html!==h){$(id).dataset.html=h;$(id).innerHTML=h}}
+// The heading above a page, with the sort and category buttons on Browse
+function pageHead(){const head=$('pagehead'),browse=tab in SORTS,title={lib:'Installed',updates:'Updates',settings:'Settings'}[tab]||(browse?'Browse':'');
+ head.hidden=!title;if(!title)return;
+ let h=`<h2>${title}</h2>`;
+ if(browse){const n={};for(const x of APPS)if(visible(x))n[x.category]=(n[x.category]||0)+1;
+  h+=`<div class=chips role=group aria-label="Sort by">${Object.entries(SORTS).map(([k,v])=>`<button data-sortby=${k} class="${k===tab?'on':''}" aria-pressed=${k===tab}>${v}</button>`).join('')}</div>
+<div class=chips role=group aria-label=Category>${['All',...CATS].filter(c=>c==='All'||n[c]).map(c=>`<button data-cat=${c} class="${c===cat?'on':''}" aria-pressed=${c===cat}>${c==='All'?'All categories':c}${c==='All'?'':`<small>${n[c].toLocaleString()}</small>`}</button>`).join('')}</div>`}
+ if(tab==='updates')h+='<p class=hint>New versions of apps that AppImage Vault installed.</p><div class=chips><button data-act=updates>Check for updates</button></div>';
+ if(head.dataset.html!==h){head.dataset.html=h;head.innerHTML=h}}
+// Hand-picked starting points for newcomers. They are suggestions, not safety reviews.
+const COLLECTIONS={
+ essentials:{title:'Everyday Essentials',blurb:'Passwords, file sharing, screenshots and more',ids:['localsend/localsend','keepassxreboot/keepassxc','bitwarden/clients','flameshot-org/flameshot','hluk/CopyQ','FreeTubeApp/FreeTube','rustdesk/rustdesk','cryptomator/cryptomator']},
+ work:{title:'Work and School',blurb:'Documents, notes, diagrams and study',ids:['ONLYOFFICE/DesktopEditors','obsidianmd/obsidian-releases','laurent22/joplin','xournalpp/xournalpp','jgraph/drawio-desktop','Zettlr/Zettlr','Sigil-Ebook/Sigil','Stellarium/stellarium']},
+ create:{title:'Create',blurb:'Photos, video, music and 3D',ids:['audacity/audacity','FreeCAD/FreeCAD','darktable-org/darktable','mltframework/shotcut','drawpile/Drawpile','upscayl/upscayl','JannisX11/blockbench','mifi/lossless-cut']},
+ gaming:{title:'Gaming',blurb:'Launchers, emulators, streaming and free games',ids:['Heroic-Games-Launcher/HeroicGamesLauncher','PrismLauncher/PrismLauncher','DavidoTek/ProtonUp-Qt','moonlight-stream/moonlight-qt','SunshineStream/Sunshine','stenzek/duckstation','ppy/osu','endless-sky/endless-sky']}};
+// A Pick that does not come from GitHub. It is downloaded from its maker, not by AppImage Vault.
+const EPIC={id:'epic-games-launcher',name:'Epic Games Launcher',file:/^epicgameslauncher.*\.appimage$/i,icon:'https://avatars.githubusercontent.com/u/6615685?v=4&s=128'};
+function epicCard(){const have=ST.unmanaged.filter(u=>EPIC.file.test(u.file)).sort((a,b)=>b.modified-a.modified)[0];  // newest copy
+ return `<div class=card style="cursor:default"><div class=top>${icon({icon:EPIC.icon,name:EPIC.name})}<div class=grow><div class=name style="white-space:normal">${EPIC.name}</div><div class=by>by Epic Games</div></div></div>
+<p class=desc>Epic's Linux launcher, a preview. Made for Ubuntu, Debian and Fedora.</p>
+<p class=hint>${have?'In your App Images folder. AppImage Vault does not update or remove it.':'Your browser downloads it from Epic. Move the file to App Images, then allow it to run in its file properties.'}</p>
+<div class=foot><span class=info><span class=badge>Games</span><span class=sub>${have?mb(have.size):'Preview'}</span></span>${have?`<button class=go data-act=launchfile data-file="${esc(have.file)}">Launch</button>`:`<button class=go data-act=external data-id=${EPIC.id}>Download from Epic</button>`}</div></div>`}
+const KNOWN=Object.values(COLLECTIONS).flatMap(c=>c.ids);
+COLLECTIONS.known={title:'Well-Known Apps',blurb:'',ids:KNOWN,hidden:true};
+let col='essentials',byDate=false;
+const pickIds=ids=>{const m=new Map(APPS.map(a=>[a.id.toLowerCase(),a]));return ids.map(i=>m.get(i.toLowerCase())).filter(a=>a&&visible(a))};
+// Hand-picked by AppImage Vault for the home page. A pick is not a safety review.
+const PINNED=['komi-store/komi-store'];  // always shown in Vault Picks; the rest take turns
+const PICKS=['localsend/localsend','keepassxreboot/keepassxc','obsidianmd/obsidian-releases','audacity/audacity','Heroic-Games-Launcher/HeroicGamesLauncher','FreeCAD/FreeCAD','laurent22/joplin'];
+let APPS=[],BY={},ST={installed:{},unmanaged:[],jobs:{},refresh:{},system:{}},tab='home',cat='All',shown=60,lastGen=0,lastY=0,sig='';
+const api=async p=>{const r=await fetch(p+'?t='+T);if(!r.ok)throw new Error(r.status);return r.json()};
+const post=async(p,b)=>(await fetch(p+'?t='+T,{method:'POST',body:JSON.stringify(b||{})})).json();
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),5000)};
+const icon=a=>`<span class=ico>${esc(a.name[0].toUpperCase())}<img loading=lazy alt="" src="${esc(a.app_icon||a.icon)}"></span>`;
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
+const btn=(act,label,id,cls='')=>`<button class="${cls}" data-act=${act} data-id="${esc(id)}">${label}</button>`;
+function actions(a){const j=ST.jobs[a.id],r=ST.installed[a.id];
+ if(j&&j.state==='running'){const p=j.total?Math.min(100,Math.round(j.done/j.total*100)):0;return `<span class=prog><i style="width:${p}%"></i></span><span class=sub>${p}%</span>${btn('cancel','Cancel',a.id)}`}
+ if(r&&!r.missing)return `<span class=btns>${r.version!==a.version?btn('install','Update',a.id,'go'):''}${btn('launch','Launch',a.id)}${btn('uninstall','Remove',a.id,'danger')}</span>`;
+ const copy=ST.unmanaged.find(u=>u.stem&&u.stem===stem(a.asset));
+ if(copy)return `<span class=btns><button data-act=launchfile data-file="${esc(copy.file)}">Launch your copy</button></span>`;
+ return `<span class=btns>${btn('install',r?'Reinstall':'Install',a.id,'go')}${r?btn('uninstall','Forget',a.id):''}</span>`}
+const stem=f=>f.toLowerCase().replace(/\.appimage$/,'').split(/[-_ ]v?\d|[-_.](?:x86[_-]64|amd64|x64|linux)/)[0].replace(/[^a-z0-9]/g,'');
+const isOld=a=>Date.now()/1000-a.released>730*86400;
+const card=a=>`<div class=card tabindex=0 data-open="${esc(a.id)}"><div class=top>${icon(a)}<div class=grow><div class=name>${esc(a.name)}</div><div class=by>by ${esc(a.owner)}${a.shared?' · shares its name':''}</div></div></div>
+<p class=desc>${esc(a.desc||'No description provided.')}</p><div class=meta><span>★ ${num(a.stars)}</span><span>⇩ ${num(a.downloads)}</span><span>Updated ${ago(a.released)}</span></div>
+<div class=foot><span class=info><span class=badge>${esc(a.category)}</span>${a.beta?'<span class="badge beta">Beta</span>':''}${a.community_build?'<span class="badge beta">Community build</span>':''}${isOld(a)?'<span class=badge style="color:var(--watch)">Older release</span>':''}<span class=sub>${mb(a.size)}${a.prerelease?' · Preview version':''}</span></span>${actions(a)}</div></div>`;
+// How closely an app matches what was typed: its name counts most, a passing mention in the description least.
+const squash=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+function relevance(a,q){const x=squash(q.join('')),name=squash(a.name),[owner,repo]=a.id.split('/').map(squash),words=(a.name+' '+a.id).toLowerCase().split(/[^\p{L}\p{N}]+/u);
+ if(!x)return 0;
+ if(name===x)return 100;
+ if(repo===x)return 90;
+ if(owner===x)return 80;
+ if(name.startsWith(x))return 60;
+ if(q.every(w=>words.some(v=>v.startsWith(w))))return 45;
+ if(name.includes(x)||repo.includes(x))return 30;
+ return a.topics.some(t=>squash(t)===x)?15:0}
+function list(){const q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ let l=(tab==='col'?pickIds(COLLECTIONS[col].ids):APPS).filter(a=>(cat==='All'||a.category===cat)&&(tab==='lib'||visible(a))&&q.every(w=>a.hay.includes(w)));
+ if(tab==='lib')l=l.filter(a=>ST.installed[a.id]);
+ if(tab==='col'&&byDate)l.sort((a,b)=>b.released-a.released);
+ if(tab==='fresh')l=l.filter(a=>a.stars>=20||a.downloads>=500).sort((a,b)=>b.released-a.released);
+ if(tab==='popular')l.sort((a,b)=>b.downloads-a.downloads);if(tab==='stars')l.sort((a,b)=>b.stars-a.stars);
+ if(q.length&&(tab==='top'||tab==='home')){const r=new Map(l.map(a=>[a,relevance(a,q)+3*(a.score||0)]));l=[...l].sort((a,b)=>r.get(b)-r.get(a))}return l}
+const fact=(k,v)=>`<div class=fact><small>${k}</small><b>${v}</b></div>`;
+const newer=(x,y)=>{const a=String(x).split('.').map(Number),b=String(y).split('.').map(Number);for(let i=0;i<3;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0}return false};
+function compat(a){const sys=ST.system||{},rows=[];
+ rows.push(sys.arch&&sys.arch!=='x86_64'?['bad',`This list offers 64-bit Intel/AMD (x86_64) files. Your computer reports ${esc(sys.arch)}, so this app is unlikely to run.`]
+  :['ok','Built for 64-bit Intel/AMD computers (x86_64), going by the release file.']);
+ if(a.glibc&&sys.glibc)rows.push(newer(a.glibc,sys.glibc)?['bad',`AppImageHub reports that it needs glibc ${esc(a.glibc)} or newer. Yours is ${esc(sys.glibc)}, so it may not run.`]
+  :['ok',`AppImageHub reports that it needs glibc ${esc(a.glibc)} or newer. Yours is ${esc(sys.glibc)}. It may have tested a different version.`]);
+ else rows.push(['unknown','Other system requirements are not known. It may not work on every Linux computer.']);
+ return `<ul class=checks>${rows.map(([k,t])=>`<li class=${k}>${t}</li>`).join('')}</ul>`}
+function detail(a){const lic=a.license&&a.license!=='NOASSERTION'?a.license:null,shots=a.screenshots||[];
+return `<div class=btns style="margin-bottom:16px"><button data-act=back>← Back</button></div>
+<section class=panel><div class="top big">${icon(a)}<div class=grow><div class=name>${esc(a.name)}</div><div class=by>Published on GitHub by ${esc(a.owner)}</div></div></div><p>${esc(a.desc||'No description provided.')}</p>
+<div class=quick>${fact('Version',esc(a.version)+(a.prerelease?' (preview version)':''))}${fact('Download size',mb(a.size))}${fact('Released',date(a.released))}${fact('License',esc(lic||'Not detected'))}</div>
+${a.by_developer?'<p class=hint>Submitted by the developer who owns this GitHub project.</p>':''}
+${a.beta?`<p class=warn><b>Beta:</b> ${esc(a.beta)}</p>`:''}
+${a.community_build?`<p class=warn><b>Community build:</b> this looks like a separate packaging project, so the file may be made by someone other than the app's developer. It is published by ${esc(a.owner)}. Check the project page before you install it.</p>`:''}
+${a.unofficial&&!a.community_build?'<p class=warn><b>Unofficial:</b> this project’s own description uses the word “unofficial”. Check the project page to see who makes it.</p>':''}
+${isOld(a)?'<p class=warn>No newer AppImage release was found in over two years. It may still work, but check whether the project is maintained.</p>':''}
+${a.namesakes&&a.namesakes.length?`<p class=warn>Other projects use this name: ${a.namesakes.map(esc).join(', ')}. Check that <b>${esc(a.id)}</b> is the one you want.</p>`:''}
+<div class=foot>${actions(a)}</div></section>
+${shots.length?`<section class=panel><h2>Screenshots</h2><p class=hint>From AppImageHub. They may show a different version.</p><div class=shots>${shots.map(u=>`<img loading=lazy alt="Screenshot of ${esc(a.name)}" src="${esc(u)}">`).join('')}</div></section>`:''}
+<section class=panel><h2>Will it work on this computer?</h2>${compat(a)}</section>
+<section class=panel><h2>Before you install</h2><p class=warn>AppImage Vault has not reviewed or tested this app. An AppImage can do anything your user account can. Stars and downloads do not prove it is safe, so check the project first.</p>
+<p>${a.sha256?'A download check is available: the file must match the fingerprint GitHub publishes. This shows it arrived intact, not that it is safe.':'No download check is available for this file, so only its size and file type are checked.'}</p>
+<p>${a.listed?'This project is also listed on AppImageHub.':'This project was not matched on AppImageHub.'}</p>
+<div class=btns>${btn('repo','View source on GitHub',a.id)}${btn('release','Release notes',a.id)}${a.homepage&&/^https?:/.test(a.homepage)?btn('home','Website',a.id):''}${ST.can_report?btn('report','Report this listing',a.id):''}</div></section>
+<section class=panel><details><summary>New to AppImages?</summary><p>An AppImage is an app packed into a single file. AppImage Vault saves it in your App Images folder, allows it to run and adds it to your app menu. Installing does not open it. Remove moves the file to the Trash. Settings the app created may stay on your computer.</p></details>
+<details><summary>Technical details</summary><div class=facts style="margin-top:12px">${fact('GitHub project',esc(a.id))}${fact('File',esc(a.asset))}${fact('Stars',a.stars.toLocaleString())}${fact('AppImage downloads (recent releases)',a.downloads.toLocaleString())}${fact('Language',esc(a.language||'-'))}${fact('Category (automatic or corrected by hand)',esc(a.category))}</div>${a.sha256?`<p class=by style="white-space:normal">Fingerprint (SHA-256): ${esc(a.sha256)}</p>`:''}</details></section>`}
+const section=(title,go,apps)=>apps.length?`<div class=sechead><h2>${title}</h2><button ${go}>See all</button></div><div class=grid>${apps.map(card).join('')}</div>`:'';
+function homeHtml(){const base=APPS.filter(visible),by=new Map(base.map(a=>[a.id,a]));
+ const day=Math.floor(Date.now()/86400000),have=PICKS.map(i=>by.get(i)).filter(Boolean),picks=have.map((_,i)=>have[(i+day)%have.length]).slice(0,2),pinned=PINNED.map(i=>by.get(i)).filter(Boolean);
+ picks.unshift(...pinned);
+ const used=new Set(picks.map(a=>a.id)),take=l=>{const r=l.filter(a=>!used.has(a.id)&&!a.prerelease).slice(0,4);r.forEach(a=>used.add(a.id));return r};
+ const pool=pickIds(KNOWN).filter(a=>!isOld(a)),turn=pool.map((_,i)=>pool[(i*9+day)%pool.length]);  // a different mix each day
+ const known=take([...new Set([...turn,...pool])]),fresh=take(pool.slice().sort((a,b)=>b.released-a.released));
+ const tiles=Object.entries(COLLECTIONS).filter(([,c])=>!c.hidden).map(([k,c])=>{const apps=pickIds(c.ids);return apps.length?`<button class=tile data-col=${k}><b>${c.title}</b><span>${c.blurb}</span><span class=icons>${apps.slice(0,5).map(icon).join('')}</span><small>${apps.length} apps →</small></button>`:''}).join('');
+ const featured=(prefs().download_check_only||prefs().hide_previews?[]:[epicCard()]).concat(picks.map(card));  // Epic publishes no download check
+ return (featured.length?`<section class=banner><h2>Vault Picks</h2><p class=hint>A few well-known apps to start with. Picks are not safety reviews.</p><div class=grid>${featured.join('')}</div></section>`:'')
+  +(tiles?`<div class=sechead><div><h2>Start Here</h2><p class=hint>Hand-picked collections for getting started. Not safety reviews.</p></div></div><div class=tiles>${tiles}</div>`:'')
+  +section('Well-Known Apps','data-col=known',known)+section('Latest Updates to Well-Known Apps','data-col=known data-sort=new',fresh)}
+function footer(){const on=ST.contribute,b=(k,label)=>`<button data-act=contribute data-which=${k} ${on?'':'disabled'}>${label}${on?'':' · Coming soon'}</button>`;
+ $('contribute').innerHTML=`<h2>Contribute</h2><p>AppImage Vault is open source (GPL-3.0). Developers can submit their own AppImage projects. Each submission gets automatic checks and is reviewed by a person before it is added. Review is not a safety guarantee. AppImage Vault is not an official project of the AppImage team.</p><div class=btns>${b('add','Add your app')}${b('help','Help build AppImage Vault')}${b('problem','Report a problem')}</div>`}
+function render(){footer();const m=location.hash.match(/^#\/app\/(.+)$/),a=m&&BY[decodeURIComponent(m[1])],out=$('out');
+ const searching=!!$('q').value.trim(),atHome=tab==='home'&&!searching;
+ sidebar();$('pagehead').hidden=true;$('settings').hidden=true;$('contribute').hidden=!!a||!(atHome||tab==='col'||tab in SORTS);
+ $('home').hidden=true;out.hidden=false;
+ if(!a&&atHome){$('home').hidden=false;out.hidden=true;$('home').innerHTML=homeHtml();$('more').hidden=true;$('count').textContent='';return}
+ if(a){out.className='detail';out.innerHTML=detail(a);$('more').hidden=true;$('count').textContent='';return}
+ pageHead();
+ if(tab==='settings'){about();$('settings').hidden=false;out.hidden=true;$('more').hidden=true;$('count').textContent='';return}
+ if(tab==='updates'){const u=outdated();out.className='';out.innerHTML=u.map(card).join('')||`<div class=panel><h2>No updates found</h2><p class=hint>${Object.keys(ST.installed).length?'Choose Check for updates to ask GitHub for newer versions.':'Apps you install with AppImage Vault will show their updates here.'}</p></div>`;$('more').hidden=true;$('count').textContent=u.length?`${u.length} update${u.length>1?'s':''} available`:'';return}
+ out.className='';const l=list();let h=l.slice(0,shown).map(card).join('');
+ if(tab==='lib'){h+=ST.unmanaged.map(u=>`<div class=card style="cursor:default"><div class=name>${esc(u.file)}</div><p class=desc>Already in App Images. AppImage Vault didn't install it, so it won't update or remove it.</p><div class=foot><span class=sub>${mb(u.size)}</span><button data-act=launchfile data-file="${esc(u.file)}">Launch</button></div></div>`).join('')}
+ out.innerHTML=h||`<div class=panel><h2>No apps found</h2><p class=hint>Try a different search, or clear your filters.</p>${filtering()&&tab!=='lib'?'<p class=hint>Some apps are hidden by your settings.</p>':''}<p><button data-act=clear>Clear search and category</button> ${filtering()?'<button data-tab=settings>Open Settings</button>':''}</p></div>`;$('more').hidden=l.length<=shown;
+ $('count').textContent=(filtering()&&tab!=='lib'?'Filtered by your settings · ':'')+(tab==='col'?COLLECTIONS[col].title+' · hand-picked, not safety reviews · ':'')+(cat==='All'?'':cat+' · ')+(tab==='lib'?`${l.length} installed by AppImage Vault · ${ST.unmanaged.length} other AppImages`:`${l.length.toLocaleString()} app${l.length===1?'':'s'}${tab==='fresh'?' with 20+ stars or 500+ downloads, newest first':''}`);
+}
+async function load(){const c=await api('/api/catalog');APPS=c.apps;lastGen=c.generated;BY={};for(const a of APPS){BY[a.id]=a;a.hay=[a.id,a.name,a.desc,a.category,...a.topics].join(' ').toLowerCase()}
+ $('sum').textContent=`${APPS.length.toLocaleString()} apps · list updated ${date(c.generated)}${c.preview?' · preview list':''}`}
+async function poll(){try{const s=await api('/api/state');
+  for(const [id,j] of Object.entries(s.jobs)){const was=ST.jobs[id];if(was&&was.state==='running'&&j.state!=='running')toast(j.message)}
+  const n=JSON.stringify([s.installed,s.unmanaged,s.jobs,s.system,s.contribute,s.version,s.settings]),changed=n!==sig;sig=n;ST=s;const r=s.refresh;
+  $('note').hidden=!r.message;$('note').textContent=r.message;$('note').className=r.error?'bad':'';$('refresh').disabled=!!r.running;
+  if(s.generated!==lastGen){await load();render()}else if(changed)render()}catch(e){toast('Lost connection to AppImage Vault')}
+ setTimeout(poll,Object.values(ST.jobs).some(j=>j.state==='running')?600:2500)}
+const reset=()=>{shown=60;if(location.hash)location.hash='';else render()};
+$('q').oninput=()=>{if(tab==='col'||($('q').value.trim()&&(tab==='home'||tab==='updates'||tab==='settings'))){tab='top'}if(tab==='home'&&cat!=='All')cat='All';reset()};
+document.onchange=async e=>{const key=e.target.dataset&&e.target.dataset.setting;if(!key)return;const value=e.target.checked;
+ try{const j=await post('/api/settings',{key,value});if(!j.settings)throw 0;ST.settings=j.settings;render()}catch(x){e.target.checked=!value;toast('That setting could not be saved')}};
+document.onclick=async e=>{
+ const t=e.target.closest('[data-tab],[data-sortby],[data-cat],[data-col],[data-act],[data-open]');if(!t)return;const d=t.dataset;
+ if(d.col){col=d.col;byDate=d.sort==='new';tab='col';cat='All';$('q').value='';scrollTo(0,0);return reset()}
+ if(d.tab){tab=d.tab;cat='All';$('q').value='';scrollTo(0,0);return reset()}
+ if(d.sortby){tab=d.sortby;return reset()}
+ if(d.cat){cat=d.cat;return reset()}
+ if(d.open){lastY=scrollY;location.hash='#/app/'+encodeURIComponent(d.open);return}
+ const k=d.act;if(k==='clear'){$('q').value='';cat='All';tab='top';return reset()}
+ if(k==='closedlg'){$('dlg').close();return}
+ if(k==='refresh'&&!confirm('Refresh the app list from GitHub? This can take a while.'))return;
+ if(k==='back'){location.hash='';return}if(k==='more'){shown+=60;return render()}
+ const a=BY[d.id];
+ if(k==='install'&&!ST.installed[a.id]&&!confirm(`Install ${a.name} from github.com/${a.id}?\n\nAppImage Vault has not reviewed this app. Once launched, it can do anything your user account can.`))return;
+ if(k==='uninstall'&&!confirm(`Remove ${a.name}? Its AppImage moves to the Trash and its menu entry is deleted.`))return;
+ const path={launchfile:'/api/launch',repo:'/api/open',release:'/api/open',home:'/api/open',report:'/api/open',external:'/api/open',contribute:'/api/open',about:'/api/open'}[k]||'/api/'+k;
+ t.disabled=true;if(path==='/api/launch'||k==='launch')toast('Opening...');try{const j=await post(path,{id:k==='contribute'||k==='about'?k:d.id,file:d.file,which:k==='contribute'||k==='about'?d.which:k});if(k==='updates'){await load();render()}if(j.log)problem(j,d.id);else toast(j.message)}catch(x){toast('Request failed')}t.disabled=false};
+function problem(j,id){$('toast').classList.remove('on');$('why').textContent=j.message;$('whylog').textContent='Technical details were saved to '+j.log;$('whyhelp').hidden=!BY[id];$('whyhelp').dataset.id=id||'';$('dlg').showModal()}
+document.onkeydown=e=>{if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}if(e.key==='Escape'&&location.hash)location.hash='';if(e.key==='Enter'&&e.target.dataset.open)e.target.click()};
+window.onhashchange=()=>{render();scrollTo(0,location.hash?0:lastY)};
+load().then(()=>{render();poll()}).catch(e=>{$('count').textContent='Could not load the catalog: '+e.message});
+</script></html>

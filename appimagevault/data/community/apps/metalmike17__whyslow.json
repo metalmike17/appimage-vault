@@ -1,0 +1,7 @@
+{
+  "repo": "metalmike17/whyslow",
+  "name": "WhySlow",
+  "description": "Find out why your Linux system stuttered, froze or crashed.",
+  "category": "System",
+  "beta": true
+}

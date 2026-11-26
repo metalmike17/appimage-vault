@@ -1,0 +1,10 @@
+name: Report a problem with AppImage Vault
+description: Something in the store itself does not work
+body:
+  - type: textarea
+    id: what
+    attributes: {label: "What happened, and what did you expect?"}
+    validations: {required: true}
+  - type: input
+    id: system
+    attributes: {label: Your Linux distribution and desktop}

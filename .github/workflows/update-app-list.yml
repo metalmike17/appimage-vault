@@ -1,0 +1,33 @@
+# Builds the app list and publishes it as a release file that AppImage Vault can download.
+# It runs only when started by hand. It has not been tested on GitHub yet. After a successful test,
+# remove the "#" from the two schedule lines to run it daily.
+name: Update app list
+on:
+  # schedule:
+  #   - cron: "17 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: app-list
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: python3 -m unittest discover -s tests
+      - name: Scan GitHub
+        env:
+          APPIMAGEVAULT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPIMAGEVAULT_MAX_WAIT: "3700"   # the workflow token has an hourly limit, so wait for it to reset
+        run: python3 run_scan.py "$RUNNER_TEMP/progress.json"
+      - name: Check the result
+        run: |
+          python3 -c "from appimagevault import remote; c=remote.parse(open('appimagevault/data/catalog.json','rb').read(), minimum=2000); print(len(c['apps']),'apps')"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view app-list >/dev/null 2>&1 || gh release create app-list --title "App list" --notes "Updated automatically" --latest=false
+          gh release upload app-list appimagevault/data/catalog.json --clobber

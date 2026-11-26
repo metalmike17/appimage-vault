@@ -1,0 +1,36 @@
+name: Add my app
+description: Ask for your AppImage project to be listed (if you prefer a form to a pull request)
+title: "Add app: "
+body:
+  - type: markdown
+    attributes:
+      value: A person reviews every request. Please submit only your own projects.
+  - type: input
+    id: repo
+    attributes: {label: GitHub project, placeholder: owner/project}
+    validations: {required: true}
+  - type: input
+    id: name
+    attributes: {label: App name}
+    validations: {required: true}
+  - type: input
+    id: description
+    attributes: {label: Short description, description: One line, at most 200 characters}
+    validations: {required: true}
+  - type: dropdown
+    id: category
+    attributes: {label: Category, options: [Games, AI, Media, Graphics, Developer, Internet, Office, Security, System, Education, Utilities]}
+    validations: {required: true}
+  - type: checkboxes
+    id: beta
+    attributes: {label: Status, options: [{label: This app is in beta}]}
+  - type: input
+    id: icon
+    attributes: {label: Link to the app icon (SVG or PNG)}
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirm
+      options:
+        - {label: I own this project or may submit it for its owners, required: true}
+        - {label: I follow the rules in CONTRIBUTING.md, required: true}
