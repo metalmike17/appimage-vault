@@ -1,0 +1,8 @@
+#!/usr/bin/python3
+"""Start the installed AppImage Vault."""
+import runpy
+import sys
+
+sys.path.insert(0, "/usr/share/appimagevault")
+sys.dont_write_bytecode = True
+runpy.run_module("appimagevault", run_name="__main__")

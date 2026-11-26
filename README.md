@@ -41,7 +41,43 @@ It still depends on parts of your system, so **not every AppImage runs on every 
 
 ## Install
 
-A ready-to-run AppImage download is **coming soon**. For now, you can run AppImage Vault from its source code.
+Get downloads from the [Releases page](https://github.com/metalmike17/appimage-vault/releases/tag/v0.1.0).
+You only need **one** file. You don't need the source archives listed there.
+
+| Your system | Download | Install, from the folder with the file |
+|---|---|---|
+| Arch Linux, CachyOS and similar | `appimage-vault-0.1.0-1-any.pkg.tar.zst` | `sudo pacman -U ./appimage-vault-0.1.0-1-any.pkg.tar.zst` |
+| Fedora 44 or newer | `appimage-vault-0.1.0-1.noarch.rpm` | `sudo dnf install ./appimage-vault-0.1.0-1.noarch.rpm` |
+| Debian 13, Ubuntu 26.04 | `appimage-vault_0.1.0-1_all.deb` | `sudo apt install ./appimage-vault_0.1.0-1_all.deb` |
+| Debian 12, Ubuntu 22.04 or 24.04 | `AppImage-Vault-x86_64.AppImage` | No install needed. See below. |
+
+Then open **AppImage Vault** from your app menu. The packages were tested in clean containers with Arch,
+Fedora 44 and 45, Debian 13 and Ubuntu 26.04. Other distributions based on these have not been tested.
+To remove it, use `sudo pacman -R appimage-vault`, `sudo dnf remove appimage-vault` or
+`sudo apt remove appimage-vault`. New versions don't arrive automatically, so check the Releases page.
+
+If you installed from source before, run `sh install.sh --uninstall` first, so the old copy doesn't take
+the new one's place.
+
+### Download the AppImage
+
+For 64-bit Intel or AMD computers.
+
+1. Open the [Releases page](https://github.com/metalmike17/appimage-vault/releases) and download
+   `AppImage-Vault-x86_64.AppImage`. You don't need the source archives listed there to use the app.
+2. Allow it to run: in your file manager, open the file's **Properties** and allow it to run as a program.
+   Or use a terminal in the download folder: `chmod +x AppImage-Vault-x86_64.AppImage`
+3. Double-click it, or run `./AppImage-Vault-x86_64.AppImage`.
+
+It uses your computer's own graphics and font libraries, which Linux desktops normally have.
+
+If it doesn't start, run it from a terminal to see the message. If the message mentions FUSE, try
+`./AppImage-Vault-x86_64.AppImage --appimage-extract-and-run`.
+
+The download doesn't add AppImage Vault to your app menu, and it doesn't update itself. Check the Releases
+page for new versions.
+
+### Or run it from source
 
 **You need:** a 64-bit Intel or AMD Linux computer, Git and Python 3.10 or newer. For its own window, the
 store also needs PySide6 with Qt WebEngine. Without them, it opens in your web browser.

@@ -1,6 +1,7 @@
 # AppImage Vault launch checklist
 
-The source code was first posted as an early beta. No AppImage download has been released yet.
+Version 0.1.0 is released as an early beta (a GitHub pre-release): an AppImage, .deb, .rpm and Arch package,
+with the source archives for the software bundled in the AppImage attached.
 Checks below were done on 2026-11-26 and are not legal advice.
 
 ## Name
@@ -51,5 +52,9 @@ the update workflow after its first test run.
 2. Run the "Update app list" workflow by hand once and check the result. It has never run on GitHub.
    Its daily schedule stays off until then.
 3. In `appimagevault/config.py`, set `PROJECT_URL`, `CATALOG_URL` and `REPORT_URL`, then rebuild the AppImage.
-4. Test the AppImage on other distributions (for example Ubuntu, Fedora, Linux Mint) with a real desktop.
+4. Test the downloads on real desktops of other distributions. So far they passed an offscreen self-test in
+   clean containers, and the AppImage window stayed open on CachyOS. Linux Mint has not been tested.
+   For each new release: update the version, run `packaging/build-appimage.sh` and
+   `packaging/native/build-packages.sh`, test with `packaging/native/test-package.sh` in clean containers,
+   and attach source archives that match the new build.
 5. Write down who handles reports of unsafe listings, and how a listing gets removed.

@@ -26,7 +26,7 @@ are inside it, under `usr/share/licenses/appimagevault/`. To read them:
 | CPython 3.10 | Python Software Foundation License | Ubuntu source links in `COMPONENTS.md` |
 | System libraries from Ubuntu 22.04 | Various; see each package's copyright file | Ubuntu source links in `COMPONENTS.md` |
 | PyInstaller startup code | GPL-2.0 or later, with an exception for packaged apps | <https://github.com/pyinstaller/pyinstaller> |
-| AppImage type-2 runtime | MIT; includes musl (MIT), libfuse (LGPL-2.1), squashfuse (BSD), zstd (BSD) and zlib | <https://github.com/AppImage/type2-runtime> |
+| AppImage type-2 runtime | MIT; includes musl (MIT), libfuse (LGPL-2.1), squashfuse (BSD), zstd (BSD), zlib and mimalloc (MIT) | <https://github.com/AppImage/type2-runtime> |
 
 Some Qt add-ons in the bundle, such as Qt Charts, Qt Virtual Keyboard and Qt Quick 3D, are offered in
 Qt's open-source edition under the GPL only. AppImage Vault does not use them directly.
@@ -46,11 +46,21 @@ The libraries are separate files. To use your own version of an LGPL library, ex
 `--appimage-extract`, replace the file under `squashfs-root/usr/bin/_internal/`, and run
 `squashfs-root/AppRun`.
 
-### For whoever publishes the AppImage
+### Source code
 
-GPL and LGPL require that people who receive the binaries can get the matching source code. The links
-above point to other organisations' servers. You stay responsible for that source remaining available,
-so the safer choice is to attach copies of the matching source archives to each release.
+Copies of the corresponding source archives are attached to the same
+[GitHub release](https://github.com/metalmike17/appimage-vault/releases) as the AppImage:
+
+- AppImage Vault's own source, as the release's "Source code" download
+- the Qt 6.8.3 module archives and the PySide6/Shiboken6 6.8.3 source
+- the PyInstaller source for the version used
+- the Ubuntu source packages for the versions listed in `COMPONENTS.md`
+- the AppImage type-2 runtime source, build scripts and patch, with the libfuse and squashfuse source
+
+The `.deb`, `.rpm` and Arch packages contain only AppImage Vault itself and use your system's Python and Qt.
+
+The links in the table above point to the original publishers. If anything you need is missing, please open
+an issue.
 
 ## The app list
 

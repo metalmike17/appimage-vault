@@ -1,0 +1,13 @@
+# Builds from the project folder mounted at /src (see build-packages.sh).
+pkgname=appimage-vault
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Find, install and update AppImages from GitHub (early beta)'
+arch=('any')
+url='https://github.com/metalmike17/appimage-vault'
+license=('GPL-3.0-only')
+depends=('python' 'pyside6' 'qt6-webengine' 'ca-certificates' 'xdg-utils')
+
+package() {
+  sh /src/packaging/native/stage.sh /src "$pkgdir" /usr/share/licenses/appimage-vault
+}

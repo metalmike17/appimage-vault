@@ -4,7 +4,7 @@
 set -eu
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends python3 python3-venv python3-pip libpython3.10 binutils file desktop-file-utils ca-certificates curl squashfs-tools \
+apt-get install -y -qq --no-install-recommends python3 python3-venv python3-pip libpython3.10 binutils file desktop-file-utils ca-certificates curl squashfs-tools libatomic1 \
   libgl1 libegl1 libglib2.0-0 libfontconfig1 libfreetype6 libdbus-1-3 libnss3 libnspr4 libasound2 libxkbcommon0 libxkbcommon-x11-0 libxkbfile1 \
   libx11-xcb1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 \
   libxcomposite1 libxdamage1 libxrandr2 libxtst6 libxi6 libsm6 libice6 libwayland-client0 libwayland-cursor0 libwayland-egl1 >/dev/null
@@ -19,6 +19,11 @@ cd /tmp
 APPDIR=/tmp/AppImageVault.AppDir
 mkdir -p $APPDIR/usr/bin
 cp -r /tmp/dist/appimagevault/. $APPDIR/usr/bin/
+# These must come from the computer running the store: older bundled copies clash with its graphics drivers.
+for lib in libgbm.so libwayland-client.so libwayland-cursor.so libwayland-egl.so libwayland-server.so libdrm.so \
+           libstdc++.so libgcc_s.so libfontconfig.so libfreetype.so; do
+  find $APPDIR/usr/bin/_internal -maxdepth 1 -name "$lib*" -delete
+done
 ID=io.github.metalmike17.AppImageVault
 cp /tmp/appimagevault/data/appimagevault.svg $APPDIR/appimagevault.svg
 mkdir -p $APPDIR/usr/share/licenses/appimagevault

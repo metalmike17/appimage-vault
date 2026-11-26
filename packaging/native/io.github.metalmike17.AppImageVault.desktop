@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=AppImage Vault
+GenericName=AppImage Store
+Comment=Find, install and update AppImages from GitHub
+Exec=/usr/bin/appimagevault
+Icon=io.github.metalmike17.AppImageVault
+Terminal=false
+Categories=System;PackageManager;
+Keywords=appimage;store;github;
+StartupWMClass=io.github.metalmike17.AppImageVault
