@@ -144,7 +144,7 @@ const pickIds=ids=>{const m=new Map(APPS.map(a=>[a.id.toLowerCase(),a]));return 
 // Hand-picked by AppImage Vault for the home page. A pick is not a safety review.
 const PINNED=['komi-store/komi-store'];  // always shown in Vault Picks; the rest take turns
 const PICKS=['localsend/localsend','keepassxreboot/keepassxc','obsidianmd/obsidian-releases','audacity/audacity','Heroic-Games-Launcher/HeroicGamesLauncher','FreeCAD/FreeCAD','laurent22/joplin'];
-let APPS=[],BY={},ST={installed:{},unmanaged:[],jobs:{},refresh:{},system:{}},tab='home',cat='All',shown=60,lastGen=0,lastY=0,sig='';
+let APPS=[],BY={},ST={installed:{},unmanaged:[],jobs:{},refresh:{},system:{}},tab='home',cat='All',shown=60,lastGen=0,sig='';
 const api=async p=>{const r=await fetch(p+'?t='+T);if(!r.ok)throw new Error(r.status);return r.json()};
 const post=async(p,b)=>(await fetch(p+'?t='+T,{method:'POST',body:JSON.stringify(b||{})})).json();
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),5000)};
@@ -244,28 +244,54 @@ async function poll(){try{const s=await api('/api/state');
   $('note').hidden=!r.message;$('note').textContent=r.message;$('note').className=r.error?'bad':'';$('refresh').disabled=!!r.running;
   if(s.generated!==lastGen){await load();render()}else if(changed)render()}catch(e){toast('Lost connection to AppImage Vault')}
  setTimeout(poll,Object.values(ST.jobs).some(j=>j.state==='running')?600:2500)}
-const reset=()=>{shown=60;if(location.hash)location.hash='';else render()};
-$('q').oninput=()=>{if(tab==='col'||($('q').value.trim()&&(tab==='home'||tab==='updates'||tab==='settings'))){tab='top'}if(tab==='home'&&cat!=='All')cat='All';reset()};
+// Every screen is a history entry, so Back and Forward work everywhere.
+history.scrollRestoration='manual';
+let depth=0,query='';  // query: the search text of the screen on display
+const view=()=>({tab,col,byDate,cat,q:query,shown,depth});
+const url=hash=>location.pathname+location.search+(hash||'');
+const remember=()=>history.replaceState({...view(),y:scrollY},'',url(location.hash));  // the screen we may come back to
+const visit=(hash,same)=>{query=$('q').value;if(!same)depth++;history[same?'replaceState':'pushState']({...view(),y:0},'',url(hash));render();scrollTo(0,0)};
+function go(change,same){const key=(q,hash)=>JSON.stringify([tab,tab==='col'&&[col,byDate],cat,q,hash]);
+ const before=key(query,location.hash);remember();const old={...view(),hash:location.hash};change();shown=60;
+ if(before===key($('q').value,'')){shown=old.shown;render();return}
+ visit('',same)}
+const leaveApp=()=>{if(depth)history.back();else visit('',true)};
+remember();
+let typing=false;  // one history entry for a whole search, not one per letter
+$('q').oninput=()=>{go(()=>{if(tab==='col'||($('q').value.trim()&&(tab==='home'||tab==='updates'||tab==='settings'))){tab='top'}if(tab==='home'&&cat!=='All')cat='All'},typing);typing=true};
+$('q').onblur=()=>{typing=false};
 document.onchange=async e=>{const key=e.target.dataset&&e.target.dataset.setting;if(!key)return;const value=e.target.checked;
  try{const j=await post('/api/settings',{key,value});if(!j.settings)throw 0;ST.settings=j.settings;render()}catch(x){e.target.checked=!value;toast('That setting could not be saved')}};
 document.onclick=async e=>{
  const t=e.target.closest('[data-tab],[data-sortby],[data-cat],[data-col],[data-act],[data-open]');if(!t)return;const d=t.dataset;
- if(d.col){col=d.col;byDate=d.sort==='new';tab='col';cat='All';$('q').value='';scrollTo(0,0);return reset()}
- if(d.tab){tab=d.tab;cat='All';$('q').value='';scrollTo(0,0);return reset()}
- if(d.sortby){tab=d.sortby;return reset()}
- if(d.cat){cat=d.cat;return reset()}
- if(d.open){lastY=scrollY;location.hash='#/app/'+encodeURIComponent(d.open);return}
- const k=d.act;if(k==='clear'){$('q').value='';cat='All';tab='top';return reset()}
+ if(d.col||d.tab||d.sortby||d.cat||d.open||d.act==='clear')typing=false;
+ if(d.col)return go(()=>{col=d.col;byDate=d.sort==='new';tab='col';cat='All';$('q').value=''});
+ if(d.tab)return go(()=>{tab=d.tab;cat='All';$('q').value=''});
+ if(d.sortby)return go(()=>{tab=d.sortby});
+ if(d.cat)return go(()=>{cat=d.cat});
+ if(d.open){remember();return visit('#/app/'+encodeURIComponent(d.open))}
+ const k=d.act;if(k==='clear')return go(()=>{$('q').value='';cat='All';tab='top'});
  if(k==='closedlg'){$('dlg').close();return}
  if(k==='refresh'&&!confirm('Refresh the app list from GitHub? This can take a while.'))return;
- if(k==='back'){location.hash='';return}if(k==='more'){shown+=60;return render()}
+ if(k==='back')return leaveApp();if(k==='more'){shown+=60;remember();return render()}
  const a=BY[d.id];
  if(k==='install'&&!ST.installed[a.id]&&!confirm(`Install ${a.name} from github.com/${a.id}?\n\nAppImage Vault has not reviewed this app. Once launched, it can do anything your user account can.`))return;
  if(k==='uninstall'&&!confirm(`Remove ${a.name}? Its AppImage moves to the Trash and its menu entry is deleted.`))return;
  const path={launchfile:'/api/launch',repo:'/api/open',release:'/api/open',home:'/api/open',report:'/api/open',external:'/api/open',contribute:'/api/open',about:'/api/open'}[k]||'/api/'+k;
  t.disabled=true;if(path==='/api/launch'||k==='launch')toast('Opening...');try{const j=await post(path,{id:k==='contribute'||k==='about'?k:d.id,file:d.file,which:k==='contribute'||k==='about'?d.which:k});if(k==='updates'){await load();render()}if(j.log)problem(j,d.id);else toast(j.message)}catch(x){toast('Request failed')}t.disabled=false};
 function problem(j,id){$('toast').classList.remove('on');$('why').textContent=j.message;$('whylog').textContent='Technical details were saved to '+j.log;$('whyhelp').hidden=!BY[id];$('whyhelp').dataset.id=id||'';$('dlg').showModal()}
-document.onkeydown=e=>{if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}if(e.key==='Escape'&&location.hash)location.hash='';if(e.key==='Enter'&&e.target.dataset.open)e.target.click()};
-window.onhashchange=()=>{render();scrollTo(0,location.hash?0:lastY)};
+document.onkeydown=e=>{if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}if(e.key==='Escape'&&location.hash)leaveApp();if(e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();history[e.key==='ArrowLeft'?'back':'forward']()}if(e.key==='Enter'&&e.target.dataset.open)e.target.click()};
+window.onpopstate=e=>{const v=e.state;if(!v)return;({tab,col,byDate,cat,shown,depth}=v);$('q').value=query=v.q;typing=false;render();scrollTo(0,v.y)};
+// Leaving a screen by Back or Forward must not lose its scroll position.
+let scrollTimer;addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(remember,150)},{passive:true});
+// Touch: swipe right to go back, left to go forward. Areas that scroll sideways keep their own swipe.
+const sideways=el=>{for(;el&&el!==document.body;el=el.parentElement)if(el.scrollWidth>el.clientWidth+1&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true;return false};
+let swipe=null;
+addEventListener('touchstart',e=>{const p=e.touches[0];swipe=e.touches.length===1&&!$('dlg').open&&!e.target.closest('input')&&!sideways(e.target)?{x:p.clientX,y:p.clientY,at:Date.now()}:null},{passive:true});
+addEventListener('touchcancel',()=>{swipe=null},{passive:true});
+addEventListener('touchend',e=>{if(!swipe)return;const p=e.changedTouches[0],dx=p.clientX-swipe.x,dy=p.clientY-swipe.y,quick=Date.now()-swipe.at<800;swipe=null;
+ if(quick&&Math.abs(dx)>90&&Math.abs(dx)>2*Math.abs(dy))history[dx>0?'back':'forward']()},{passive:true});
+// No web page menu (Reload, Save page, View source). Text boxes and selected text keep theirs for copy and paste.
+document.oncontextmenu=e=>{if(!e.target.closest('input:not([type=checkbox])')&&!String(getSelection()))e.preventDefault()};
 load().then(()=>{render();poll()}).catch(e=>{$('count').textContent='Could not load the catalog: '+e.message});
 </script></html>
