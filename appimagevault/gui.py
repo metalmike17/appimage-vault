@@ -39,7 +39,7 @@ class Store:
 
     def state(self):
         return {"installed": self.lib.installed(), "unmanaged": self.lib.unmanaged(),
-                "jobs": self.lib.jobs, "refresh": self.refresh, "system": system_info(), "can_report": bool(config.REPORT_URL), "contribute": bool(self.contribute_links()), "generated": self.catalog["generated"], "version": __version__, "settings": library.load_settings()}
+                "jobs": self.lib.jobs, "downloads": self.lib.downloaded(), "refresh": self.refresh, "system": system_info(), "can_report": bool(config.REPORT_URL), "contribute": bool(self.contribute_links()), "generated": self.catalog["generated"], "version": __version__, "settings": library.load_settings()}
 
     def start_refresh(self):
         if self.refresh["running"]:
@@ -139,6 +139,15 @@ class Store:
         if path == "/api/install":
             app = self.app(app_id)
             return self.lib.start(app) if app else {"ok": False, "message": "Unknown app"}
+        if path == "/api/download":
+            app = self.app(app_id)
+            return self.lib.start(app, "download") if app else {"ok": False, "message": "Unknown app"}
+        if path == "/api/opendownload":
+            return self.lib.open_download(app_id)
+        if path == "/api/showdownload":
+            os.makedirs(library.downloads_dir(), exist_ok=True)
+            system.open_external(library.downloads_dir())
+            return {"ok": True, "message": "Opening your Downloads folder"}
         if path == "/api/cancel":
             return self.lib.cancel(app_id)
         if path == "/api/uninstall":

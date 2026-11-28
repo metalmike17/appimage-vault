@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -20,6 +21,26 @@ STATE_DIR = os.path.join(DATA_HOME, "appimagevault-data")
 MENU_DIR = os.path.join(DATA_HOME, "applications")
 ICON_DIR = os.path.join(STATE_DIR, "icons")
 BUNDLED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "catalog.json")
+
+
+def downloads_dir():
+    """The desktop's own Downloads folder, or ~/Downloads when none is set."""
+    config = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
+    try:
+        with open(os.path.join(config, "user-dirs.dirs"), encoding="utf-8") as f:
+            found = re.findall(r'^\s*XDG_DOWNLOAD_DIR="(.*)"\s*$', f.read(), re.M)
+    except (OSError, ValueError):
+        found = []
+    path = re.sub(r"^\$HOME(?=/|$)", lambda m: HOME, found[-1]) if found else ""
+    if os.path.isabs(path) and os.path.normpath(path) != os.path.normpath(HOME):  # the home folder means "not set"
+        return path
+    return os.path.join(HOME, "Downloads")
+
+
+def _identity(path):
+    """Enough to tell whether a file is still the one that was downloaded."""
+    s = os.lstat(path)
+    return s.st_mode, s.st_ino, s.st_size, s.st_mtime_ns
 
 
 def _read(path, default):
@@ -115,6 +136,7 @@ class Library:
     def __init__(self):
         self.lock = threading.Lock()
         self.jobs = {}
+        self.downloads = {}  # "Download only" files. Kept in memory: they are not managed.
         self.path = os.path.join(STATE_DIR, "installed.json")
 
     def records(self):
@@ -136,11 +158,11 @@ class Library:
                 and os.path.isfile(os.path.join(APPS_DIR, n)) and os.path.join(APPS_DIR, n) not in mine]
 
     # downloads
-    def start(self, app):
+    def start(self, app, kind="install"):
         with self.lock:
             if self.jobs.get(app["id"], {}).get("state") == "running":
                 return {"ok": False, "message": "Already downloading"}
-            job = {"state": "running", "done": 0, "total": app["size"], "message": "", "cancel": False}
+            job = {"state": "running", "kind": kind, "done": 0, "total": app["size"], "message": "", "cancel": False}
             self.jobs[app["id"]] = job
         threading.Thread(target=self._run, args=(app, job), daemon=True).start()
         return {"ok": True, "message": f"Downloading {app['name']}"}
@@ -152,8 +174,14 @@ class Library:
 
     def _run(self, app, job):
         try:
-            verified = self.install(app, job)
-            job.update(state="done", message=f"{app['name']} installed" + (
+            if job["kind"] == "download":
+                path = self.download(app, job)
+                done = f"{app['name']} saved to your Downloads folder as {os.path.basename(path)}"
+                verified = bool(app.get("sha256"))
+            else:
+                verified = self.install(app, job)
+                done = f"{app['name']} installed"
+            job.update(state="done", message=done + (
                 ", download check passed" if verified else " (no download check was available)"))
         except Exception as e:  # shown in the page
             job.update(state="error", message=str(e))
@@ -172,30 +200,8 @@ class Library:
         if shutil.disk_usage(APPS_DIR).free < app["size"] + 200_000_000:
             raise RuntimeError("Not enough free disk space")
         part = os.path.join(APPS_DIR, f".{slug(app['id'])}.part")
-        digest, head, done = hashlib.sha256(), b"", 0
         try:
-            req = urllib.request.Request(app["url"], headers={"User-Agent": "appimagevault"})
-            with opener(req, timeout=60) as r, open(part, "wb") as f:
-                while True:
-                    if job["cancel"]:
-                        raise RuntimeError("Download cancelled")
-                    chunk = r.read(262144)
-                    if not chunk:
-                        break
-                    head = (head + chunk)[:16]
-                    done += len(chunk)
-                    if done > app["size"]:
-                        raise RuntimeError("Download is larger than GitHub reported; discarded")
-                    digest.update(chunk)
-                    f.write(chunk)
-                    job["done"] = done
-            if done != app["size"]:
-                raise RuntimeError("Download is incomplete or has changed. Refresh the app list and retry.")
-            if app.get("sha256") and digest.hexdigest() != app["sha256"].lower():
-                raise RuntimeError("Download check failed: the file was discarded")
-            if head[:4] != b"\x7fELF":
-                raise RuntimeError("The file is not a Linux program; discarded")
-            os.chmod(part, 0o755)
+            self._fetch(app, job, part, opener)
             os.replace(part, dest)
         finally:
             if os.path.exists(part):
@@ -213,6 +219,78 @@ class Library:
             all_[app["id"]] = rec
             write_json(self.path, all_)
         return rec["verified"]
+
+    def _fetch(self, app, job, part, opener):
+        """Download into the file "part" and check it. It becomes runnable only if every check passes."""
+        digest, head, done = hashlib.sha256(), b"", 0
+        req = urllib.request.Request(app["url"], headers={"User-Agent": "appimagevault"})
+        with opener(req, timeout=60) as r, open(part, "wb") as f:
+            while True:
+                if job["cancel"]:
+                    raise RuntimeError("Download cancelled")
+                chunk = r.read(262144)
+                if not chunk:
+                    break
+                head = (head + chunk)[:16]
+                done += len(chunk)
+                if done > app["size"]:
+                    raise RuntimeError("Download is larger than GitHub reported; discarded")
+                digest.update(chunk)
+                f.write(chunk)
+                job["done"] = done
+        if done != app["size"]:
+            raise RuntimeError("Download is incomplete or has changed. Refresh the app list and retry.")
+        if app.get("sha256") and digest.hexdigest() != app["sha256"].lower():
+            raise RuntimeError("Download check failed: the file was discarded")
+        if head[:4] != b"\x7fELF":
+            raise RuntimeError("The file is not a Linux program; discarded")
+        os.chmod(part, 0o755)
+
+    def download(self, app, job, opener=urllib.request.urlopen):
+        """Save to Downloads without installing: no menu entry, no install record, nothing replaced."""
+        check_url(app)
+        filename = safe_filename(app["asset"])
+        folder = downloads_dir()
+        os.makedirs(folder, exist_ok=True)
+        if shutil.disk_usage(folder).free < app["size"] + 200_000_000:
+            raise RuntimeError("Not enough free disk space")
+        handle, part = tempfile.mkstemp(prefix=".appimagevault-", suffix=".part", dir=folder)
+        os.close(handle)
+        try:
+            self._fetch(app, job, part, opener)
+            stem_, ext = os.path.splitext(filename)
+            dest, number = os.path.join(folder, filename), 1
+            while True:
+                try:  # claim the name first, so a file that already has it is never replaced
+                    os.close(os.open(dest, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+                    break
+                except FileExistsError:
+                    number += 1
+                    dest = os.path.join(folder, f"{stem_}-{number}{ext}")
+            os.replace(part, dest)
+        finally:
+            if os.path.exists(part):
+                os.remove(part)
+        with self.lock:
+            self.downloads[app["id"]] = {"path": dest, "version": app["version"], "identity": _identity(dest)}
+        return dest
+
+    def downloaded(self):
+        """This session's downloads that are still there and unchanged."""
+        found = {}
+        for app_id, d in list(self.downloads.items()):
+            try:
+                if _identity(d["path"]) == d["identity"]:
+                    found[app_id] = {"file": os.path.basename(d["path"]), "version": d["version"]}
+            except OSError:
+                pass
+        return found
+
+    def open_download(self, app_id):
+        """Run a file downloaded in this session. The page names an app, never a file path."""
+        if app_id not in self.downloaded():
+            return {"ok": False, "message": "That download has moved or changed. Open it from your Downloads folder."}
+        return self._start_file(self.downloads[app_id]["path"], app_id)
 
     def _icon(self, app):
         bundled = polish.icon_file(app["id"])
@@ -257,6 +335,9 @@ class Library:
             path = next((os.path.join(APPS_DIR, u["file"]) for u in self.unmanaged() if u["file"] == filename), None)
         if not path or not os.path.isfile(path):
             return {"ok": False, "message": "File not found"}
+        return self._start_file(path, app_id)
+
+    def _start_file(self, path, app_id):
         log_dir = os.path.join(STATE_DIR, "logs")
         os.makedirs(log_dir, exist_ok=True)
         log = os.path.join(log_dir, slug(os.path.basename(path)) + ".log")

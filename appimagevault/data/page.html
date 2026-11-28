@@ -157,6 +157,11 @@ function actions(a){const j=ST.jobs[a.id],r=ST.installed[a.id];
  const copy=ST.unmanaged.find(u=>u.stem&&u.stem===stem(a.asset));
  if(copy)return `<span class=btns><button data-act=launchfile data-file="${esc(copy.file)}">Launch your copy</button></span>`;
  return `<span class=btns>${btn('install',r?'Reinstall':'Install',a.id,'go')}${r?btn('uninstall','Forget',a.id):''}</span>`}
+// "Download only", on an app's own page: save the file without installing or tracking it.
+function downloadOnly(a){const j=ST.jobs[a.id],r=ST.installed[a.id],d=(ST.downloads||{})[a.id];
+ if(j&&j.state==='running'||r&&!r.missing)return '';
+ const got=d&&d.version===a.version;
+ return `<span class=btns>${got?btn('opendownload','Open download',a.id)+btn('showdownload','Show in folder',a.id):btn('download','Download only',a.id)}</span><p class=hint style="flex-basis:100%">${got?`Saved to your Downloads folder as ${esc(d.file)}. AppImage Vault does not update or remove it.`:'Download only saves the file to your Downloads folder. It is not added to your app menu, updated or removed by AppImage Vault.'}</p>`}
 const stem=f=>f.toLowerCase().replace(/\.appimage$/,'').split(/[-_ ]v?\d|[-_.](?:x86[_-]64|amd64|x64|linux)/)[0].replace(/[^a-z0-9]/g,'');
 const isOld=a=>Date.now()/1000-a.released>730*86400;
 const card=a=>`<div class=card tabindex=0 data-open="${esc(a.id)}"><div class=top>${icon(a)}<div class=grow><div class=name>${esc(a.name)}</div><div class=by>by ${esc(a.owner)}${a.shared?' · shares its name':''}</div></div></div>
@@ -199,7 +204,7 @@ ${a.community_build?`<p class=warn><b>Community build:</b> this looks like a sep
 ${a.unofficial&&!a.community_build?'<p class=warn><b>Unofficial:</b> this project’s own description uses the word “unofficial”. Check the project page to see who makes it.</p>':''}
 ${isOld(a)?'<p class=warn>No newer AppImage release was found in over two years. It may still work, but check whether the project is maintained.</p>':''}
 ${a.namesakes&&a.namesakes.length?`<p class=warn>Other projects use this name: ${a.namesakes.map(esc).join(', ')}. Check that <b>${esc(a.id)}</b> is the one you want.</p>`:''}
-<div class=foot>${actions(a)}</div></section>
+<div class=foot style="flex-wrap:wrap;justify-content:flex-start">${actions(a)}${downloadOnly(a)}</div></section>
 ${shots.length?`<section class=panel><h2>Screenshots</h2><p class=hint>From AppImageHub. They may show a different version.</p><div class=shots>${shots.map(u=>`<img loading=lazy alt="Screenshot of ${esc(a.name)}" src="${esc(u)}">`).join('')}</div></section>`:''}
 <section class=panel><h2>Will it work on this computer?</h2>${compat(a)}</section>
 <section class=panel><h2>Before you install</h2><p class=warn>AppImage Vault has not reviewed or tested this app. An AppImage can do anything your user account can. Stars and downloads do not prove it is safe, so check the project first.</p>
@@ -240,7 +245,7 @@ async function load(){const c=await api('/api/catalog');APPS=c.apps;lastGen=c.ge
  $('sum').textContent=`${APPS.length.toLocaleString()} apps · list updated ${date(c.generated)}${c.preview?' · preview list':''}`}
 async function poll(){try{const s=await api('/api/state');
   for(const [id,j] of Object.entries(s.jobs)){const was=ST.jobs[id];if(was&&was.state==='running'&&j.state!=='running')toast(j.message)}
-  const n=JSON.stringify([s.installed,s.unmanaged,s.jobs,s.system,s.contribute,s.version,s.settings]),changed=n!==sig;sig=n;ST=s;const r=s.refresh;
+  const n=JSON.stringify([s.installed,s.unmanaged,s.jobs,s.downloads,s.system,s.contribute,s.version,s.settings]),changed=n!==sig;sig=n;ST=s;const r=s.refresh;
   $('note').hidden=!r.message;$('note').textContent=r.message;$('note').className=r.error?'bad':'';$('refresh').disabled=!!r.running;
   if(s.generated!==lastGen){await load();render()}else if(changed)render()}catch(e){toast('Lost connection to AppImage Vault')}
  setTimeout(poll,Object.values(ST.jobs).some(j=>j.state==='running')?600:2500)}
@@ -277,8 +282,9 @@ document.onclick=async e=>{
  const a=BY[d.id];
  if(k==='install'&&!ST.installed[a.id]&&!confirm(`Install ${a.name} from github.com/${a.id}?\n\nAppImage Vault has not reviewed this app. Once launched, it can do anything your user account can.`))return;
  if(k==='uninstall'&&!confirm(`Remove ${a.name}? Its AppImage moves to the Trash and its menu entry is deleted.`))return;
+ if(k==='opendownload'&&!confirm(`Open ${a.name} from github.com/${a.id}?\n\nAppImage Vault has not reviewed this app. It can do anything your user account can.`))return;
  const path={launchfile:'/api/launch',repo:'/api/open',release:'/api/open',home:'/api/open',report:'/api/open',external:'/api/open',contribute:'/api/open',about:'/api/open'}[k]||'/api/'+k;
- t.disabled=true;if(path==='/api/launch'||k==='launch')toast('Opening...');try{const j=await post(path,{id:k==='contribute'||k==='about'?k:d.id,file:d.file,which:k==='contribute'||k==='about'?d.which:k});if(k==='updates'){await load();render()}if(j.log)problem(j,d.id);else toast(j.message)}catch(x){toast('Request failed')}t.disabled=false};
+ t.disabled=true;if(path==='/api/launch'||k==='launch'||k==='opendownload')toast('Opening...');try{const j=await post(path,{id:k==='contribute'||k==='about'?k:d.id,file:d.file,which:k==='contribute'||k==='about'?d.which:k});if(k==='updates'){await load();render()}if(j.log)problem(j,d.id);else toast(j.message)}catch(x){toast('Request failed')}t.disabled=false};
 function problem(j,id){$('toast').classList.remove('on');$('why').textContent=j.message;$('whylog').textContent='Technical details were saved to '+j.log;$('whyhelp').hidden=!BY[id];$('whyhelp').dataset.id=id||'';$('dlg').showModal()}
 document.onkeydown=e=>{if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}if(e.key==='Escape'&&location.hash)leaveApp();if(e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();history[e.key==='ArrowLeft'?'back':'forward']()}if(e.key==='Enter'&&e.target.dataset.open)e.target.click()};
 window.onpopstate=e=>{const v=e.state;if(!v)return;({tab,col,byDate,cat,shown,depth}=v);$('q').value=query=v.q;typing=false;render();scrollTo(0,v.y)};
