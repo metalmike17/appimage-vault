@@ -42,6 +42,59 @@ class T(unittest.TestCase):
         if shutil.which("desktop-file-validate"):
             self.assertEqual(os.system(f"desktop-file-validate '{rec['menu']}'"), 0)
 
+    def download(self, a, data=BODY):
+        return self.lib.download(a, {"cancel": False}, serve(data))
+
+    def test_download_only_is_not_managed(self):
+        path = self.download(app())
+        self.assertEqual(path, os.path.join(isolate.HOME, "Downloads", app()["asset"]))
+        self.assertTrue(os.access(path, os.X_OK))
+        self.assertEqual(self.lib.records(), {})
+        self.assertFalse(os.path.exists(library.MENU_DIR) or os.path.exists(library.APPS_DIR))
+        self.assertEqual(self.lib.downloaded(), {"me/tool": {"file": app()["asset"], "version": "v1"}})
+
+    def test_download_only_never_overwrites(self):
+        folder = library.downloads_dir()
+        os.makedirs(folder)
+        mine = os.path.join(folder, app()["asset"])
+        open(mine, "w").write("mine")
+        os.symlink("/nowhere", os.path.join(folder, "Tool-1.0-x86_64-2.AppImage"))
+        self.assertEqual(os.path.basename(self.download(app())), "Tool-1.0-x86_64-3.AppImage")
+        self.assertEqual(open(mine).read(), "mine")
+
+    def test_bad_or_cancelled_download_only_leaves_nothing(self):
+        for a, data in [(app(sha256="0" * 64), BODY), (app(), BODY[:-1]), (app(), BODY + b"x"),
+                        (app(sha256=None, size=4), b"<htm")]:
+            with self.assertRaises(RuntimeError):
+                self.download(a, data)
+        with self.assertRaises(RuntimeError):
+            self.lib.download(app(), {"cancel": True}, serve(BODY))
+        with self.assertRaises(ValueError):
+            self.download(app(url="https://evil.test/a.AppImage"))
+        self.assertEqual(os.listdir(library.downloads_dir()), [])
+        self.assertEqual(self.lib.downloaded(), {})
+
+    def test_open_download_only_runs_the_unchanged_file(self):
+        self.assertFalse(self.lib.open_download("me/tool")["ok"])
+        path = self.download(app())
+        with mock.patch.object(library.Library, "_start_file", lambda s, p, i: {"ok": True, "path": p}):
+            self.assertEqual(self.lib.open_download("me/tool")["path"], path)
+            os.remove(path)
+            open(path, "w").write("something else")
+            self.assertFalse(self.lib.open_download("me/tool")["ok"])
+            os.remove(path)
+            self.assertFalse(self.lib.open_download("me/tool")["ok"])
+
+    def test_downloads_folder_follows_the_desktop_setting(self):
+        config = os.environ["XDG_CONFIG_HOME"]
+        os.makedirs(config, exist_ok=True)
+        for value, want in [("$HOME/Files", os.path.join(isolate.HOME, "Files")), ("/data/dl", "/data/dl"),
+                            ("$HOME/", os.path.join(isolate.HOME, "Downloads")),
+                            ("relative", os.path.join(isolate.HOME, "Downloads"))]:
+            with open(os.path.join(config, "user-dirs.dirs"), "w") as f:
+                f.write(f'# comment\nXDG_DOWNLOAD_DIR="{value}"\n')
+            self.assertEqual(library.downloads_dir(), want)
+
     def test_bad_downloads_leave_nothing(self):
         for a, data in [(app(sha256="0" * 64), BODY), (app(), BODY[:-1]), (app(), BODY + b"x"),
                         (app(sha256=None, size=4), b"<htm")]:

@@ -12,7 +12,8 @@ os.environ.update(HOME=HOME, APPIMAGEVAULT_APPS=os.path.join(TMP, "App Images"),
 
 from appimagevault import library  # noqa: E402
 
-for folder in (library.HOME, library.APPS_DIR, library.STATE_DIR, library.MENU_DIR, library.ICON_DIR):
+for folder in (library.HOME, library.APPS_DIR, library.STATE_DIR, library.MENU_DIR, library.ICON_DIR,
+               library.downloads_dir()):
     # stop before any test runs if one of these still points at a real folder
     if not os.path.abspath(folder).startswith(TMP + os.sep):
         raise RuntimeError(f"tests are not isolated: {folder}")
