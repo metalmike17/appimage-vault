@@ -367,11 +367,27 @@ class T(unittest.TestCase):
 
     def test_other_programs_do_not_get_packaged_libraries(self):
         env = {"LD_LIBRARY_PATH": "/tmp/_MEI/lib", "LD_LIBRARY_PATH_ORIG": "/opt/lib", "APPDIR": "/x",
-               "QT_PLUGIN_PATH": "/x/plugins", "HOME": "/h"}
+               "QT_PLUGIN_PATH": "/x/plugins", "HOME": "/h", "_PYI_ARCHIVE_FILE": "/x/app",
+               "_PYI_PARENT_PROCESS_LEVEL": "1", "PYSIDE6_OPTION_PYTHON_ENUM": "True"}
         with mock.patch.object(system, "packaged", lambda: True):
             self.assertEqual(system.clean_env(env), {"LD_LIBRARY_PATH": "/opt/lib", "HOME": "/h"})
         with mock.patch.object(system, "packaged", lambda: False):
             self.assertEqual(system.clean_env(env), env)
+
+    def test_packaged_fallback_uses_the_default_browser(self):
+        from appimagevault import window
+        with mock.patch.object(window.webbrowser, "open") as python_way, \
+                mock.patch.object(system, "open_external") as desktop_way:
+            with mock.patch.object(system, "packaged", lambda: True):
+                window.open_in_browser("http://127.0.0.1:1/")
+                desktop_way.assert_called_once_with("http://127.0.0.1:1/")
+                python_way.assert_not_called()
+                desktop_way.side_effect = FileNotFoundError
+                window.open_in_browser("http://127.0.0.1:1/")
+                python_way.assert_called_once()
+            with mock.patch.object(system, "packaged", lambda: False):
+                window.open_in_browser("http://127.0.0.1:1/")
+                self.assertEqual(python_way.call_count, 2)
 
     def test_pick_asset(self):
         names = ["a-aarch64.AppImage", "a-arm64.AppImage", "a.AppImage.zsync", "a-x86_64.AppImage"]

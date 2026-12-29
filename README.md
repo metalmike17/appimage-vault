@@ -74,8 +74,9 @@ It uses your computer's own graphics and font libraries, which Linux desktops no
 If it doesn't start, run it from a terminal to see the message. If the message mentions FUSE, try
 `./AppImage-Vault-x86_64.AppImage --appimage-extract-and-run`.
 
-The download doesn't add AppImage Vault to your app menu, and it doesn't update itself. Check the Releases
-page for new versions.
+The download doesn't add AppImage Vault to your app menu, and it doesn't update itself. Releases after 0.1.0
+include update information, so AppImage managers and AppImageUpdate can find newer versions. You can also check
+the Releases page yourself.
 
 ### Or run it from source
 
