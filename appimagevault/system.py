@@ -22,6 +22,8 @@ def clean_env(env=None):
         return env
     original = env.pop("LD_LIBRARY_PATH_ORIG", None)
     env.pop("LD_LIBRARY_PATH", None)
+    ours = env.get("APPDIR")  # AppRun may have added a folder from inside the package
+    original = ":".join(p for p in (original or "").split(":") if p and not (ours and p.startswith(ours + "/")))
     if original:
         env["LD_LIBRARY_PATH"] = original
     for name in PACKAGE_VARIABLES + tuple(k for k in env if k.startswith("_PYI_")):

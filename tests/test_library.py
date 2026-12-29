@@ -366,7 +366,7 @@ class T(unittest.TestCase):
             remote.fetch("http://example.test/catalog.json")
 
     def test_other_programs_do_not_get_packaged_libraries(self):
-        env = {"LD_LIBRARY_PATH": "/tmp/_MEI/lib", "LD_LIBRARY_PATH_ORIG": "/opt/lib", "APPDIR": "/x",
+        env = {"LD_LIBRARY_PATH": "/tmp/_MEI/lib", "LD_LIBRARY_PATH_ORIG": "/x/usr/lib/fallback:/opt/lib", "APPDIR": "/x",
                "QT_PLUGIN_PATH": "/x/plugins", "HOME": "/h", "_PYI_ARCHIVE_FILE": "/x/app",
                "_PYI_PARENT_PROCESS_LEVEL": "1", "PYSIDE6_OPTION_PYTHON_ENUM": "True"}
         with mock.patch.object(system, "packaged", lambda: True):

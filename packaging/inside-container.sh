@@ -19,12 +19,17 @@ cd /tmp
 APPDIR=/tmp/AppImageVault.AppDir
 mkdir -p $APPDIR/usr/bin
 cp -r /tmp/dist/appimagevault/. $APPDIR/usr/bin/
-# These must come from the computer running the store: older bundled copies clash with its graphics drivers,
-# and its fontconfig needs a libexpat at least as new as the one it was built with.
+# These must come from the computer running the store: older bundled copies clash with its graphics drivers.
 for lib in libgbm.so libwayland-client.so libwayland-cursor.so libwayland-egl.so libwayland-server.so libdrm.so \
-           libstdc++.so libgcc_s.so libfontconfig.so libfreetype.so libexpat.so; do
+           libstdc++.so libgcc_s.so libfontconfig.so libfreetype.so; do
   find $APPDIR/usr/bin/_internal -maxdepth 1 -name "$lib*" -delete
 done
+# AppRun uses our libexpat only where the system's is older. Stop if its check no longer fits our Python.
+mkdir -p $APPDIR/usr/lib/fallback
+mv $APPDIR/usr/bin/_internal/libexpat.so.1 $APPDIR/usr/lib/fallback/
+NEEDED="$(sed -n 's/^NEEDED=\([A-Za-z0-9_]*\).*/\1/p' /src/packaging/AppRun)"
+grep -q "$NEEDED" $APPDIR/usr/lib/fallback/libexpat.so.1
+grep -q "$NEEDED" $APPDIR/usr/bin/_internal/libpython3.10.so.1.0
 cp /tmp/appimagevault/data/appimagevault.svg $APPDIR/appimagevault.svg
 mkdir -p $APPDIR/usr/share/licenses/appimagevault
 cp /src/LICENSE /src/THIRD-PARTY-NOTICES.md $APPDIR/usr/share/licenses/appimagevault/
@@ -32,6 +37,6 @@ apt-get install -y -qq --no-install-recommends musl >/dev/null  # only for its c
 python3 /src/packaging/collect_licenses.py $APPDIR /tmp/venv $APPDIR/usr/share/licenses/appimagevault/third-party
 cp $APPDIR/usr/share/licenses/appimagevault/third-party/COMPONENTS.md /out/COMPONENTS.md
 QT_QPA_PLATFORM=offscreen /tmp/venv/bin/python /src/packaging/make_icon.py /tmp/appimagevault/data/appimagevault.svg $APPDIR/.DirIcon
-printf '#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/bin/appimagevault" "$@"\n' > $APPDIR/AppRun
+cp /src/packaging/AppRun $APPDIR/AppRun
 chmod 755 $APPDIR/AppRun
 sh /src/packaging/pack.sh $APPDIR /src/appimagevault/__init__.py /tools/appimagetool.AppImage /out

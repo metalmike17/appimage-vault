@@ -34,7 +34,8 @@ def owner(path):
 def main(appdir, venv, out):
     internal = os.path.join(appdir, "usr/bin/_internal")
     packages, unknown = {"libpython3.10-stdlib": [], "libpython3.10": [], "musl": ["(linked into the AppImage startup program)"]}, []
-    for folder, _, files in os.walk(internal):
+    fallback = os.path.join(appdir, "usr/lib/fallback")  # used by AppRun on older systems
+    for folder, _, files in [*os.walk(internal), *os.walk(fallback)]:
         for name in files:
             path = os.path.join(folder, name)
             if ".so" not in name:
