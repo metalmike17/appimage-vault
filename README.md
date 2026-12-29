@@ -4,7 +4,7 @@
 
 <p align="center"><b>Find, install and update Linux AppImages from GitHub, all in one place.</b></p>
 
-> **Early beta (version 0.1.0).** Most of the listed apps have not been tried, and AppImage Vault itself
+> **Early beta (version 0.1.1).** Most of the listed apps have not been tried, and AppImage Vault itself
 > has had little testing, especially outside CachyOS. Please [read the safety notes](#before-you-install-anything).
 >
 > AppImage Vault is not an official project of the AppImage team.
@@ -41,14 +41,14 @@ It still depends on parts of your system, so **not every AppImage runs on every 
 
 ## Install
 
-Get downloads from the [Releases page](https://github.com/metalmike17/appimage-vault/releases/tag/v0.1.0).
+Get downloads from the [Releases page](https://github.com/metalmike17/appimage-vault/releases/latest).
 You only need **one** file. You don't need the source archives listed there.
 
 | Your system | Download | Install, from the folder with the file |
 |---|---|---|
-| Arch Linux, CachyOS and similar | `appimage-vault-0.1.0-1-any.pkg.tar.zst` | `sudo pacman -U ./appimage-vault-0.1.0-1-any.pkg.tar.zst` |
-| Fedora 44 or newer | `appimage-vault-0.1.0-1.noarch.rpm` | `sudo dnf install ./appimage-vault-0.1.0-1.noarch.rpm` |
-| Debian 13, Ubuntu 26.04 | `appimage-vault_0.1.0-1_all.deb` | `sudo apt install ./appimage-vault_0.1.0-1_all.deb` |
+| Arch Linux, CachyOS and similar | `appimage-vault-0.1.1-1-any.pkg.tar.zst` | `sudo pacman -U ./appimage-vault-0.1.1-1-any.pkg.tar.zst` |
+| Fedora 44 or newer | `appimage-vault-0.1.1-1.noarch.rpm` | `sudo dnf install ./appimage-vault-0.1.1-1.noarch.rpm` |
+| Debian 13, Ubuntu 26.04 | `appimage-vault_0.1.1-1_all.deb` | `sudo apt install ./appimage-vault_0.1.1-1_all.deb` |
 | Debian 12, Ubuntu 22.04 or 24.04 | `AppImage-Vault-x86_64.AppImage` | No install needed. See below. |
 
 Then open **AppImage Vault** from your app menu. The packages were tested in clean containers with Arch,

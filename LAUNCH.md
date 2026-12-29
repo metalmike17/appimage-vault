@@ -1,6 +1,6 @@
 # AppImage Vault launch checklist
 
-Version 0.1.0 is released as an early beta (a GitHub pre-release): an AppImage, .deb, .rpm and Arch package,
+Version 0.1.1 is an early beta, published as a normal release: an AppImage, .deb, .rpm and Arch package,
 with the source archives for the software bundled in the AppImage attached.
 Checks below were done on 2026-11-26 and are not legal advice.
 
