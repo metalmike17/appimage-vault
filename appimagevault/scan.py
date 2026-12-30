@@ -32,6 +32,10 @@ SLICES = ["stars:>=5000", "stars:1000..4999", "stars:300..999", "stars:100..299"
 README = ["appimage in:readme stars:>=20000", "appimage in:readme stars:7000..19999",
           "appimage in:readme stars:3000..6999", "appimage in:readme stars:1500..2999",
           "appimage in:readme stars:800..1499", "appimage in:readme stars:500..799"]
+# Projects from the last 90 days that are rising quickly. Many ship an AppImage without saying so up front.
+RISING = (["stars:>=2000", "stars:1000..1999", "stars:700..999", "stars:500..699"]
+          + [f"linux stars:{r}" for r in ("100..499", "40..99", "28..39", "20..27")]
+          + [f"appimage in:readme stars:{r}" for r in ("100..499", "40..99", "20..39", "14..19", "10..13", "7..9", "6", "5")])
 REPO_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$")
 
 
@@ -78,6 +82,8 @@ def _request(url, tok, body=None, tries=4):
 def search(tok, say):
     found = {}
     queries = [f"{b} {s}" for b in BASES for s in SLICES] + README
+    since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 90 * 86400))
+    queries += [f"{q} created:>={since}" for q in RISING]
     for n, q in enumerate(queries, 1):
         for page in range(1, 11):
             url = f"{API}/search/repositories?per_page=100&page={page}&sort=updated&q=" + urllib.parse.quote(q)
