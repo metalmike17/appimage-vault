@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AppImage Vault: find, install and update Linux AppImages</title>
+<meta name="description" content="A free, open-source store for more than 9,800 Linux AppImages published on GitHub. Browse, install, update and remove them in one place.">
+<meta name="theme-color" content="#E6EAF1">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AppImage Vault">
+<meta property="og:description" content="Find, install and update more than 9,800 Linux AppImages from GitHub. Free and open source.">
+<meta property="og:image" content="https://metalmike17.github.io/appimage-vault/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/ibm-plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#install">Skip to install</a>
+<header class="wrap nav">
+  <a class="brand" href="#top"><img src="assets/icon.svg" alt="" width="36" height="36">AppImage Vault</a>
+  <nav aria-label="Main">
+    <a href="#install">Install</a>
+    <a href="#support">Support</a>
+    <a href="https://github.com/metalmike17/appimage-vault">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <div class="intro">
+      <h1>9,800 Linux apps, one place to keep them</h1>
+      <div>
+        <p class="lead">AppImage Vault finds AppImages published on GitHub, installs them into your app menu, and updates or removes them when you ask.</p>
+        <div class="actions">
+          <a class="btn primary" href="#install">Get AppImage Vault</a>
+          <a class="btn" href="https://github.com/metalmike17/appimage-vault">View the source</a>
+        </div>
+        <p class="meta">Free and open source. Early beta, for 64-bit Intel and AMD computers.</p>
+      </div>
+    </div>
+    <img class="shot" src="assets/discover.webp" width="2400" height="1504" alt="The AppImage Vault Discover page, with Epic Games Launcher, Komi Store, Joplin and LocalSend at the top and starter collections below" fetchpriority="high">
+  </section>
+
+  <section class="install" id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <h2 id="install-title">Pick your system, get the right file</h2>
+      <div class="picker">
+        <div class="systems" role="group" aria-label="Your Linux system" id="systems"></div>
+        <div class="panel" aria-live="polite">
+          <p class="for" id="for"></p>
+          <p class="file" id="file">AppImage-Vault-x86_64.AppImage</p>
+          <a class="btn accent" id="get" href="https://github.com/metalmike17/appimage-vault/releases/latest">Download</a>
+          <p class="step" id="step"></p>
+          <div class="cmd" id="cmdbox"><code id="cmd"></code><button type="button" id="copy">Copy</button></div>
+          <p class="thanks" id="thanks" hidden>Your download is starting. If Vault turns out useful, <a href="#support">you can tip its maker</a>.</p>
+        </div>
+      </div>
+      <p class="meta">All files, checksums and release notes are on the <a href="https://github.com/metalmike17/appimage-vault/releases/latest">releases page</a>.</p>
+    </div>
+  </section>
+
+  <section class="wrap know" aria-labelledby="know-title">
+    <div>
+      <h2 id="know-title">Know what you’re installing</h2>
+      <p>AppImages come from thousands of different developers, and Vault doesn’t review them for safety. It shows you what it knows, so you can decide.</p>
+      <dl>
+        <dt>Who made it</dt><dd>See the publisher and license, with a warning when other projects share the name.</dd>
+        <dt>Whether it may run</dt><dd>Each app page lists what is known, and what isn’t. If an app fails right after launch, Vault tries to explain why.</dd>
+        <dt>Whether it arrived intact</dt><dd>When GitHub publishes a fingerprint, Vault checks the download against it.</dd>
+      </dl>
+    </div>
+    <img class="shot" src="assets/app-page.webp" width="1433" height="1024" loading="lazy" alt="The LocalSend app page, showing its publisher, version, license and what is known about whether it will run">
+  </section>
+
+  <section class="support" id="support" aria-labelledby="support-title">
+    <div class="wrap">
+      <div>
+        <h2 id="support-title">Built by one person, free for everyone</h2>
+        <p>I’m Mike, the person behind AppImage Vault. Every feature is free. If it saved you some hunting, a tip helps me keep fixing bugs and adding what people ask for.</p>
+      </div>
+      <div class="tip">
+        <a class="btn accent" id="tip" hidden>Leave a tip</a>
+        <p class="meta" id="tipnote">Tips open soon.</p>
+        <p class="free">No money to spare? <a href="https://github.com/metalmike17/appimage-vault">Star it on GitHub</a> or <a href="https://github.com/metalmike17/appimage-vault/issues/new/choose">report a problem</a>. Both help.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>AppImage Vault is not an official project of the AppImage team. Listed apps, and their names, icons and screenshots, belong to their owners.</p>
+  <p><a href="https://github.com/metalmike17/appimage-vault/blob/main/LICENSE">GPL-3.0 license</a><a href="https://github.com/metalmike17/appimage-vault/blob/main/CONTRIBUTING.md">Add your app</a><a href="https://github.com/metalmike17/appimage-vault/issues">Issues</a></p>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>
