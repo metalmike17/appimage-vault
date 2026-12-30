@@ -5,7 +5,8 @@ import sys
 
 PACKAGE_VARIABLES = ("APPDIR", "APPIMAGE", "ARGV0", "OWD", "PYTHONHOME", "PYTHONPATH", "QT_PLUGIN_PATH",
                      "QT_QPA_PLATFORM_PLUGIN_PATH", "QML2_IMPORT_PATH", "QML_IMPORT_PATH",
-                     "QTWEBENGINEPROCESS_PATH", "QTWEBENGINE_RESOURCES_PATH", "QTWEBENGINE_LOCALES_PATH")
+                     "QTWEBENGINEPROCESS_PATH", "QTWEBENGINE_RESOURCES_PATH", "QTWEBENGINE_LOCALES_PATH",
+                     "PYSIDE6_OPTION_PYTHON_ENUM")
 CERTIFICATES = ("/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt",
                 "/etc/ssl/ca-bundle.pem", "/etc/ssl/cert.pem")
 
@@ -21,9 +22,11 @@ def clean_env(env=None):
         return env
     original = env.pop("LD_LIBRARY_PATH_ORIG", None)
     env.pop("LD_LIBRARY_PATH", None)
+    ours = env.get("APPDIR")  # AppRun may have added a folder from inside the package
+    original = ":".join(p for p in (original or "").split(":") if p and not (ours and p.startswith(ours + "/")))
     if original:
         env["LD_LIBRARY_PATH"] = original
-    for name in PACKAGE_VARIABLES:
+    for name in PACKAGE_VARIABLES + tuple(k for k in env if k.startswith("_PYI_")):
         env.pop(name, None)
     if env.pop("APPIMAGEVAULT_SET_CERT", None):
         env.pop("SSL_CERT_FILE", None)

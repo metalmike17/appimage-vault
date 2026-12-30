@@ -4,7 +4,7 @@
 set -eu
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends python3 python3-venv python3-pip libpython3.10 binutils file desktop-file-utils ca-certificates curl squashfs-tools libatomic1 \
+apt-get install -y -qq --no-install-recommends python3 python3-venv python3-pip libpython3.10 binutils file desktop-file-utils ca-certificates curl squashfs-tools zsync libatomic1 \
   libgl1 libegl1 libglib2.0-0 libfontconfig1 libfreetype6 libdbus-1-3 libnss3 libnspr4 libasound2 libxkbcommon0 libxkbcommon-x11-0 libxkbfile1 \
   libx11-xcb1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 \
   libxcomposite1 libxdamage1 libxrandr2 libxtst6 libxi6 libsm6 libice6 libwayland-client0 libwayland-cursor0 libwayland-egl1 >/dev/null
@@ -24,7 +24,12 @@ for lib in libgbm.so libwayland-client.so libwayland-cursor.so libwayland-egl.so
            libstdc++.so libgcc_s.so libfontconfig.so libfreetype.so; do
   find $APPDIR/usr/bin/_internal -maxdepth 1 -name "$lib*" -delete
 done
-ID=io.github.metalmike17.AppImageVault
+# AppRun uses our libexpat only where the system's is older. Stop if its check no longer fits our Python.
+mkdir -p $APPDIR/usr/lib/fallback
+mv $APPDIR/usr/bin/_internal/libexpat.so.1 $APPDIR/usr/lib/fallback/
+NEEDED="$(sed -n 's/^NEEDED=\([A-Za-z0-9_]*\).*/\1/p' /src/packaging/AppRun)"
+grep -q "$NEEDED" $APPDIR/usr/lib/fallback/libexpat.so.1
+grep -q "$NEEDED" $APPDIR/usr/bin/_internal/libpython3.10.so.1.0
 cp /tmp/appimagevault/data/appimagevault.svg $APPDIR/appimagevault.svg
 mkdir -p $APPDIR/usr/share/licenses/appimagevault
 cp /src/LICENSE /src/THIRD-PARTY-NOTICES.md $APPDIR/usr/share/licenses/appimagevault/
@@ -32,8 +37,6 @@ apt-get install -y -qq --no-install-recommends musl >/dev/null  # only for its c
 python3 /src/packaging/collect_licenses.py $APPDIR /tmp/venv $APPDIR/usr/share/licenses/appimagevault/third-party
 cp $APPDIR/usr/share/licenses/appimagevault/third-party/COMPONENTS.md /out/COMPONENTS.md
 QT_QPA_PLATFORM=offscreen /tmp/venv/bin/python /src/packaging/make_icon.py /tmp/appimagevault/data/appimagevault.svg $APPDIR/.DirIcon
-printf '[Desktop Entry]\nType=Application\nName=AppImage Vault\nComment=Find, install and update AppImages from GitHub\nExec=appimagevault\nIcon=appimagevault\nTerminal=false\nCategories=System;PackageManager;\n' > $APPDIR/$ID.desktop
-printf '#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/bin/appimagevault" "$@"\n' > $APPDIR/AppRun
+cp /src/packaging/AppRun $APPDIR/AppRun
 chmod 755 $APPDIR/AppRun
-ARCH=x86_64 /tools/appimagetool.AppImage --appimage-extract-and-run --no-appstream $APPDIR /out/AppImage-Vault-x86_64.AppImage
-chmod 755 /out/AppImage-Vault-x86_64.AppImage
+sh /src/packaging/pack.sh $APPDIR /src/appimagevault/__init__.py /tools/appimagetool.AppImage /out

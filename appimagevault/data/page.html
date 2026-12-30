@@ -128,7 +128,7 @@ function pageHead(){const head=$('pagehead'),browse=tab in SORTS,title={lib:'Ins
 const COLLECTIONS={
  essentials:{title:'Everyday Essentials',blurb:'Passwords, file sharing, screenshots and more',ids:['localsend/localsend','keepassxreboot/keepassxc','bitwarden/clients','flameshot-org/flameshot','hluk/CopyQ','FreeTubeApp/FreeTube','rustdesk/rustdesk','cryptomator/cryptomator']},
  work:{title:'Work and School',blurb:'Documents, notes, diagrams and study',ids:['ONLYOFFICE/DesktopEditors','obsidianmd/obsidian-releases','laurent22/joplin','xournalpp/xournalpp','jgraph/drawio-desktop','Zettlr/Zettlr','Sigil-Ebook/Sigil','Stellarium/stellarium']},
- create:{title:'Create',blurb:'Photos, video, music and 3D',ids:['audacity/audacity','FreeCAD/FreeCAD','darktable-org/darktable','mltframework/shotcut','drawpile/Drawpile','upscayl/upscayl','JannisX11/blockbench','mifi/lossless-cut']},
+ create:{title:'Create',blurb:'Photos, video, music and 3D',ids:['audacity/audacity','FreeCAD/FreeCAD','darktable-org/darktable','mltframework/shotcut','drawpile/Drawpile','JannisX11/blockbench','mifi/lossless-cut']},
  gaming:{title:'Gaming',blurb:'Launchers, emulators, streaming and free games',ids:['Heroic-Games-Launcher/HeroicGamesLauncher','PrismLauncher/PrismLauncher','DavidoTek/ProtonUp-Qt','moonlight-stream/moonlight-qt','SunshineStream/Sunshine','stenzek/duckstation','ppy/osu','endless-sky/endless-sky']}};
 // A Pick that does not come from GitHub. It is downloaded from its maker, not by AppImage Vault.
 const EPIC={id:'epic-games-launcher',name:'Epic Games Launcher',file:/^epicgameslauncher.*\.appimage$/i,icon:'https://avatars.githubusercontent.com/u/6615685?v=4&s=128'};
@@ -148,8 +148,18 @@ let APPS=[],BY={},ST={installed:{},unmanaged:[],jobs:{},refresh:{},system:{}},ta
 const api=async p=>{const r=await fetch(p+'?t='+T);if(!r.ok)throw new Error(r.status);return r.json()};
 const post=async(p,b)=>(await fetch(p+'?t='+T,{method:'POST',body:JSON.stringify(b||{})})).json();
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),5000)};
-const icon=a=>`<span class=ico>${esc(a.name[0].toUpperCase())}<img loading=lazy alt="" src="${esc(a.app_icon||a.icon)}"></span>`;
-document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
+const icon=a=>`<span class=ico>${esc(a.name[0].toUpperCase())}<img loading=lazy alt="" src="${esc(a.app_icon||a.icon)}" data-next="${esc(a.app_icon&&a.icon||'')}"></span>`;
+// A picture that fails to load is tried once more, then the maker's profile picture (twice), then the letter stays.
+const RETRY_MS=1500;
+document.addEventListener('error',e=>{
+ const i=e.target;if(i.tagName!=='IMG')return;
+ let src=i.src;
+ if(i.dataset.again){src=i.dataset.next;if(!src)return i.remove();i.dataset.next='';delete i.dataset.again}
+ else i.dataset.again=1;
+ i.style.visibility='hidden';i.loading='eager';
+ setTimeout(()=>{i.src=src},src===i.src?RETRY_MS+Math.random()*1000:0);
+},true);
+document.addEventListener('load',e=>{if(e.target.tagName==='IMG')e.target.style.visibility=''},true);
 const btn=(act,label,id,cls='')=>`<button class="${cls}" data-act=${act} data-id="${esc(id)}">${label}</button>`;
 function actions(a){const j=ST.jobs[a.id],r=ST.installed[a.id];
  if(j&&j.state==='running'){const p=j.total?Math.min(100,Math.round(j.done/j.total*100)):0;return `<span class=prog><i style="width:${p}%"></i></span><span class=sub>${p}%</span>${btn('cancel','Cancel',a.id)}`}

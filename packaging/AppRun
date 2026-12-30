@@ -1,0 +1,17 @@
+#!/bin/sh
+# Start the store. libexpat is shared between our Python and the system's fontconfig, and each needs a copy at
+# least as new as the one it was built with. So use the system's copy unless it is older than ours.
+HERE="$(dirname "$(readlink -f "$0")")"
+NEEDED=XML_SetHashSalt16Bytes      # the newest libexpat function our bundled Python uses
+FOUND=
+for dir in /usr/lib/x86_64-linux-gnu /lib/x86_64-linux-gnu /usr/lib64 /lib64 /usr/lib /lib; do
+  if [ -e "$dir/libexpat.so.1" ]; then
+    grep -q "$NEEDED" "$dir/libexpat.so.1" 2>/dev/null && FOUND=1
+    break
+  fi
+done
+if [ -z "$FOUND" ]; then
+  export APPDIR="${APPDIR:-$HERE}"      # system.clean_env uses it to keep this folder away from other programs
+  export LD_LIBRARY_PATH="$HERE/usr/lib/fallback${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+exec "$HERE/usr/bin/appimagevault" "$@"

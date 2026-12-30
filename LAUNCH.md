@@ -1,6 +1,6 @@
 # AppImage Vault launch checklist
 
-Version 0.1.0 is released as an early beta (a GitHub pre-release): an AppImage, .deb, .rpm and Arch package,
+Version 0.1.1 is an early beta, published as a normal release: an AppImage, .deb, .rpm and Arch package,
 with the source archives for the software bundled in the AppImage attached.
 Checks below were done on 2026-11-26 and are not legal advice.
 
@@ -56,5 +56,6 @@ the update workflow after its first test run.
    clean containers, and the AppImage window stayed open on CachyOS. Linux Mint has not been tested.
    For each new release: update the version, run `packaging/build-appimage.sh` and
    `packaging/native/build-packages.sh`, test with `packaging/native/test-package.sh` in clean containers,
-   and attach source archives that match the new build.
+   and attach source archives that match the new build. Upload `AppImage-Vault-x86_64.AppImage.zsync` next to
+   the AppImage under exactly that name, and publish it as a normal release: update tools skip pre-releases.
 5. Write down who handles reports of unsafe listings, and how a listing gets removed.
