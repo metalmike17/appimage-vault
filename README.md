@@ -4,6 +4,8 @@
 
 <p align="center"><b>Find, install and update Linux AppImages from GitHub, all in one place.</b></p>
 
+<p align="center"><a href="https://metalmike17.github.io/appimage-vault/">Website</a> · <a href="https://metalmike17.github.io/appimage-vault/#install">Download</a> · <a href="https://metalmike17.github.io/appimage-vault/#support">Leave a tip</a></p>
+
 > **Early beta (version 0.1.1).** Most of the listed apps have not been tried, and AppImage Vault itself
 > has had little testing, especially outside CachyOS. Please [read the safety notes](#before-you-install-anything).
 >
@@ -138,6 +140,12 @@ read from the AM catalog; none of its scripts are run or included.
 Developers can submit their own projects. Submissions get automatic checks, and a person decides whether to
 add them. Bug reports, testing on other distributions, design and code are welcome too.
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Support AppImage Vault
+
+Every feature is free. If it saved you some time, you can
+[leave a tip](https://metalmike17.github.io/appimage-vault/#support). Stars, bug reports and testing on other
+distributions help too.
 
 ## For developers
 
