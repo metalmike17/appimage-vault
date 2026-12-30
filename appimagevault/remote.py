@@ -1,4 +1,6 @@
 """Download the published app list. It comes over the network, so every entry is checked."""
+import gzip
+import io
 import json
 import time
 import urllib.parse
@@ -78,4 +80,9 @@ def fetch(url, minimum=500, opener=urllib.request.urlopen):
         data = r.read(LIMIT + 1)
     if len(data) > LIMIT:
         raise ValueError("the published list is unexpectedly large")
+    if data[:2] == b"\x1f\x8b":  # gzip; stop unpacking at the same limit
+        with gzip.open(io.BytesIO(data)) as f:
+            data = f.read(LIMIT + 1)
+        if len(data) > LIMIT:
+            raise ValueError("the published list is unexpectedly large")
     return parse(data, minimum)

@@ -81,6 +81,7 @@ details summary{cursor:pointer}.panel details+details{margin-top:14px}
 <label><input type=checkbox data-setting=hide_old> Hide older releases</label><p class=hint>Hides apps with no newer AppImage release in over two years.</p>
 <label><input type=checkbox data-setting=download_check_only> Only show apps with a download check</label><p class=hint>A download check confirms the file arrived intact. It does not mean the app is safe.</p></section>
 <section class=panel><h2>Your files</h2><p class=hint>Installed apps are saved in your App Images folder.</p><button data-act=folder>Open App Images folder</button></section>
+<section class=panel id=support hidden><h2>Support AppImage Vault</h2><p class=hint>Every feature is free. If the store saves you time, you can leave a tip. It opens in your browser.</p><button data-act=about data-which=support>Leave a tip</button></section>
 <section class=panel><h2>About</h2><div id=about></div></section></div>
 <div id=note hidden></div><div id=count></div><div id=home hidden></div><main id=out></main><button id=more data-act=more hidden>Load more</button>
 <footer id=contribute></footer></div></div><div id=toast role=status></div>
@@ -103,7 +104,7 @@ const SORTS={top:'Top',fresh:'Recently updated',popular:'Most downloaded',stars:
 // Apps the saved settings leave visible. Installed apps and updates are never filtered.
 const prefs=()=>ST.settings||{},filtering=()=>Object.values(prefs()).some(Boolean);
 const visible=a=>{const s=prefs();return !(s.download_check_only&&!a.sha256||s.hide_community&&a.community_build||s.hide_previews&&a.prerelease||s.hide_old&&isOld(a))};
-function about(){const on=ST.contribute,h=`<p><b>AppImage Vault</b>${ST.version?` · version ${esc(ST.version)}`:''}</p>
+function about(){$('support').hidden=!ST.can_support;const on=ST.contribute,h=`<p><b>AppImage Vault</b>${ST.version?` · version ${esc(ST.version)}`:''}</p>
 <p class=hint>Copyright 2026 metalmike17. Free software under the GNU General Public License, version 3 (GPL-3.0), without any warranty.</p>
 <p class=hint>The AppImage download includes Python, Qt and other open-source software. Their notices are inside it, and THIRD-PARTY-NOTICES.md in the project explains where to find them.</p>
 <p class=hint>AppImage Vault is not an official project of the AppImage team. Listed apps, their names and icons belong to their own makers and have their own licenses. The store has not safety-reviewed them.</p>
@@ -287,7 +288,7 @@ document.onclick=async e=>{
  if(d.open){remember();return visit('#/app/'+encodeURIComponent(d.open))}
  const k=d.act;if(k==='clear')return go(()=>{$('q').value='';cat='All';tab='top'});
  if(k==='closedlg'){$('dlg').close();return}
- if(k==='refresh'&&!confirm('Refresh the app list from GitHub? This can take a while.'))return;
+ if(k==='refresh'&&!ST.published_list&&!confirm('Refresh the app list from GitHub? This can take a while.'))return;
  if(k==='back')return leaveApp();if(k==='more'){shown+=60;remember();return render()}
  const a=BY[d.id];
  if(k==='install'&&!ST.installed[a.id]&&!confirm(`Install ${a.name} from github.com/${a.id}?\n\nAppImage Vault has not reviewed this app. Once launched, it can do anything your user account can.`))return;

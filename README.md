@@ -6,7 +6,7 @@
 
 <p align="center"><a href="https://metalmike17.github.io/appimage-vault/">Website</a> · <a href="https://metalmike17.github.io/appimage-vault/#install">Download</a> · <a href="https://metalmike17.github.io/appimage-vault/#support">Leave a tip</a></p>
 
-> **Early beta (version 0.1.1).** Most of the listed apps have not been tried, and AppImage Vault itself
+> **Early beta (version 0.1.2).** Most of the listed apps have not been tried, and AppImage Vault itself
 > has had little testing, especially outside CachyOS. Please [read the safety notes](#before-you-install-anything).
 >
 > AppImage Vault is not an official project of the AppImage team.
@@ -48,9 +48,9 @@ You only need **one** file. You don't need the source archives listed there.
 
 | Your system | Download | Install, from the folder with the file |
 |---|---|---|
-| Arch Linux, CachyOS and similar | `appimage-vault-0.1.1-1-any.pkg.tar.zst` | `sudo pacman -U ./appimage-vault-0.1.1-1-any.pkg.tar.zst` |
-| Fedora 44 or newer | `appimage-vault-0.1.1-1.noarch.rpm` | `sudo dnf install ./appimage-vault-0.1.1-1.noarch.rpm` |
-| Debian 13, Ubuntu 26.04 | `appimage-vault_0.1.1-1_all.deb` | `sudo apt install ./appimage-vault_0.1.1-1_all.deb` |
+| Arch Linux, CachyOS and similar | `appimage-vault-0.1.2-1-any.pkg.tar.zst` | `sudo pacman -U ./appimage-vault-0.1.2-1-any.pkg.tar.zst` |
+| Fedora 44 or newer | `appimage-vault-0.1.2-1.noarch.rpm` | `sudo dnf install ./appimage-vault-0.1.2-1.noarch.rpm` |
+| Debian 13, Ubuntu 26.04 | `appimage-vault_0.1.2-1_all.deb` | `sudo apt install ./appimage-vault_0.1.2-1_all.deb` |
 | Debian 12, Ubuntu 22.04 or 24.04 | `AppImage-Vault-x86_64.AppImage` | No install needed. See below. |
 
 Then open **AppImage Vault** from your app menu. The packages were tested in clean containers with Arch,
@@ -121,9 +121,8 @@ Open **AppImage Vault** from your app menu. Don't use `sudo` for `install.sh`; i
 
 - **Update checks** for installed apps work without a GitHub login. GitHub limits how many requests you can make
   per hour.
-- **The app list** comes with the store and gets older over time. For now, **Refresh app list** needs the
-  [GitHub CLI](https://cli.github.com/) and a login (`gh auth login`), and a full refresh can take hours.
-- The **Contribute** buttons are not active yet.
+- **The app list** is rebuilt on GitHub every night. The store downloads the newest one when you open it, at most
+  once a day, or when you choose **Refresh app list** in Settings. No login is needed.
 - The **Epic Games Launcher** pick opens Epic's own download. Epic's launcher for Linux is a preview made
   for Ubuntu, Debian and Fedora.
 
@@ -158,9 +157,9 @@ python3 run_scan.py ~/.cache/appimagevault/scan-progress.json     # rebuild the 
 
 A scan reuses the release details saved in its progress file. Delete that file for a completely fresh scan.
 
-`.github/workflows/update-app-list.yml` can rebuild the list on GitHub. For now it runs only when started by
-hand, and it has not been run yet. Once it works, set `CATALOG_URL` in `appimagevault/config.py` so people can refresh the list
-without a login. See [LAUNCH.md](LAUNCH.md) for what is still open.
+`.github/workflows/update-app-list.yml` rebuilds and publishes the list every night. Started by hand, it only saves
+the list as a build artifact unless you tick **Publish**. The address is `CATALOG_URL` in `appimagevault/config.py`.
+See [LAUNCH.md](LAUNCH.md) for what is still open.
 
 ## License
 

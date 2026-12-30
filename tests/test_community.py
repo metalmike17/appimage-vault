@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import isolate  # noqa: E402,F401  (must come before any appimagevault import)
 import check_submission  # noqa: E402
-from appimagevault import community, config, gui, polish, scan, system  # noqa: E402
+from appimagevault import community, config, gui, library, polish, scan, system  # noqa: E402
 
 ENTRY = {"repo": "Jane/Cool-Tool", "name": "Cool Tool", "description": "Does a thing.", "category": "Utilities"}
 PATH = "appimagevault/data/community/apps/jane__cool-tool.json"
@@ -98,6 +98,51 @@ class Submissions(unittest.TestCase):
                 self.assertTrue(store.open_link("contribute", "add")["ok"])
                 self.assertFalse(store.open_link("contribute", "nope")["ok"])
         self.assertEqual(opened, ["https://github.com/me/appimage-vault/blob/HEAD/CONTRIBUTING.md#add-your-app"])
+
+    def test_report_and_support_open_the_right_pages(self):
+        store, opened = gui.Store(), []
+        store.catalog = {"generated": 1, "apps": [{"id": "me/tool", "release_url": "", "homepage": None}]}
+        with mock.patch.object(system, "open_external", opened.append):
+            self.assertTrue(store.open_link("me/tool", "report")["ok"])
+            self.assertTrue(store.open_link("about", "support")["ok"])
+            with mock.patch.object(config, "SUPPORT_URL", ""):
+                self.assertFalse(store.open_link("about", "support")["ok"])
+        self.assertEqual(opened, [config.REPORT_URL + "?template=report-listing.yml&title=Listing+report%3A+me%2Ftool&repo=me%2Ftool",
+                                  config.SUPPORT_URL])
+
+
+class PublishedList(unittest.TestCase):
+    def setUp(self):
+        self.store = gui.Store()
+        self.store.catalog = {"generated": 100, "checked": 1, "apps": [], "fetched": 0}
+        run_now = mock.Mock(side_effect=lambda target, daemon: mock.Mock(start=target))
+        for patch in (mock.patch.object(gui.threading, "Thread", run_now), mock.patch.object(library, "save_catalog")):
+            self.addCleanup(patch.stop)
+            patch.start()
+
+    def fetch(self, **kw):
+        return mock.patch.object(gui.remote, "fetch", **kw)
+
+    def test_opening_the_store_downloads_at_most_once_a_day(self):
+        with self.fetch(return_value={"generated": 200, "checked": 1, "apps": []}) as fetch:
+            self.store.refresh_if_old()
+            self.store.refresh_if_old()
+        self.assertEqual(fetch.call_count, 1)
+        self.assertEqual(self.store.catalog["generated"], 200)
+
+    def test_an_older_published_list_is_not_used(self):
+        with self.fetch(return_value={"generated": 50, "checked": 1, "apps": []}):
+            self.store.start_refresh()
+        self.assertEqual(self.store.catalog["generated"], 100)
+        self.assertFalse(self.store.refresh["running"])
+        self.assertIn("already", self.store.refresh["message"])
+
+    def test_only_a_requested_refresh_reports_errors(self):
+        with self.fetch(side_effect=OSError("offline")):
+            self.store.refresh_if_old()
+            self.assertEqual(self.store.refresh, {"running": False, "message": "", "error": False})
+            self.store.start_refresh()
+        self.assertEqual((self.store.refresh["running"], self.store.refresh["error"]), (False, True))
 
 
 if __name__ == "__main__":

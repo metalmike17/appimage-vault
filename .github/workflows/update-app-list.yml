@@ -1,11 +1,17 @@
-# Builds the app list and publishes it as a release file that AppImage Vault can download.
-# It runs only when started by hand. It has not been tested on GitHub yet. After a successful test,
-# remove the "#" from the two schedule lines to run it daily.
+# Builds the app list every night and publishes it as a release file that AppImage Vault downloads.
+# To test it, start it by hand: without "publish" it only saves the list as a build artifact.
+# A failed or incomplete scan publishes nothing, so the previous list stays available.
+# GitHub turns schedules off after 60 days without repository activity.
 name: Update app list
 on:
-  # schedule:
-  #   - cron: "17 5 * * *"
+  schedule:
+    - cron: "17 5 * * *"
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the list for everyone
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency: app-list
@@ -22,12 +28,28 @@ jobs:
           APPIMAGEVAULT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APPIMAGEVAULT_MAX_WAIT: "3700"   # the workflow token has an hourly limit, so wait for it to reset
         run: python3 run_scan.py "$RUNNER_TEMP/progress.json"
-      - name: Check the result
+      - name: Check and compress the result
         run: |
-          python3 -c "from appimagevault import remote; c=remote.parse(open('appimagevault/data/catalog.json','rb').read(), minimum=2000); print(len(c['apps']),'apps')"
+          gzip -9 -c appimagevault/data/catalog.json > "$RUNNER_TEMP/catalog.json.gz"
+          python3 - "$RUNNER_TEMP/catalog.json.gz" <<'PY'
+          import gzip, json, subprocess, sys
+          from appimagevault import remote
+          new = remote.parse(gzip.open(sys.argv[1]).read())
+          old = json.loads(subprocess.check_output(["git", "show", "HEAD:appimagevault/data/catalog.json"]))
+          print(len(new["apps"]), "apps, bundled list has", len(old["apps"]))
+          if len(new["apps"]) < len(old["apps"]) * 0.8:
+              sys.exit("The new list is much smaller than the bundled one, so it was not published.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-list
+          path: ${{ runner.temp }}/catalog.json.gz
+          retention-days: 7
       - name: Publish
+        if: github.event_name == 'schedule' || inputs.publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view app-list >/dev/null 2>&1 || gh release create app-list --title "App list" --notes "Updated automatically" --latest=false
-          gh release upload app-list appimagevault/data/catalog.json --clobber
+          gh release view app-list >/dev/null 2>&1 || gh release create app-list --title "App list" --latest=false \
+            --notes "The list of apps that AppImage Vault downloads. It is updated automatically. To install AppImage Vault, use the latest version instead."
+          gh release upload app-list "$RUNNER_TEMP/catalog.json.gz" --clobber

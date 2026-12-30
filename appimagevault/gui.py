@@ -39,31 +39,51 @@ class Store:
 
     def state(self):
         return {"installed": self.lib.installed(), "unmanaged": self.lib.unmanaged(),
-                "jobs": self.lib.jobs, "downloads": self.lib.downloaded(), "refresh": self.refresh, "system": system_info(), "can_report": bool(config.REPORT_URL), "contribute": bool(self.contribute_links()), "generated": self.catalog["generated"], "version": __version__, "settings": library.load_settings()}
+                "jobs": self.lib.jobs, "downloads": self.lib.downloaded(), "refresh": self.refresh, "system": system_info(), "can_report": bool(config.REPORT_URL), "can_support": bool(config.SUPPORT_URL), "published_list": bool(config.CATALOG_URL), "contribute": bool(self.contribute_links()), "generated": self.catalog["generated"], "version": __version__, "settings": library.load_settings()}
 
-    def start_refresh(self):
+    def start_refresh(self, quiet=False):
+        """Get a newer app list in the background. A quiet refresh shows no messages, not even when offline."""
         if self.refresh["running"]:
             return {"ok": False, "message": "A refresh is already running"}
-        self.refresh.update(running=True, error=False, message="Starting")
+
+        def say(message, error=False):
+            if not quiet:
+                self.refresh.update(message=message, error=error)
+
+        self.refresh.update(running=True, error=False, message="")
+        say("Starting")
 
         def work():
             try:
                 if config.CATALOG_URL:
-                    self.refresh.update(message="Downloading the latest app list")
+                    say("Downloading the latest app list")
                     cat = remote.fetch(config.CATALOG_URL)
                 else:
-                    cat, _ = scan.run(lambda m: self.refresh.update(message=m))
+                    cat, _ = scan.run(say)
+                if cat["generated"] <= self.catalog["generated"]:
+                    self.catalog["fetched"] = int(time.time())
+                    library.save_catalog(self.catalog)
+                    say("You already have the latest app list")
+                    self.refresh["running"] = False
+                    return
                 if len(cat["apps"]) < len(self.catalog["apps"]) * 0.7:
                     raise RuntimeError("the scan came back incomplete, so the old app list was kept")
+                cat["fetched"] = int(time.time())
                 library.save_catalog(cat)
                 self.catalog = polish.apply(cat)
-                self.refresh.update(message=f"App list updated: {len(cat['apps'])} apps")
+                say(f"App list updated: {len(self.catalog['apps']):,} apps")
             except Exception as e:  # shown in the page
-                self.refresh.update(error=True, message=f"Refresh failed: {e}")
+                say(f"Refresh failed: {e}", error=True)
             self.refresh["running"] = False
 
         threading.Thread(target=work, daemon=True).start()
-        return {"ok": True, "message": "Refreshing the app list. This can take a while."}
+        return {"ok": True, "message": "Downloading the latest app list" if config.CATALOG_URL else
+                "Refreshing the app list. This can take a while."}
+
+    def refresh_if_old(self):
+        """Download the published list at most once a day, when the store opens."""
+        if config.CATALOG_URL and time.time() - self.catalog.get("fetched", 0) > 86400:
+            self.start_refresh(quiet=True)
 
     def check_updates(self):
         """Ask GitHub about installed apps only. A login is not needed."""
@@ -112,6 +132,9 @@ class Store:
         if app_id == "about" and which == "license":
             system.open_external("https://www.gnu.org/licenses/gpl-3.0.html")
             return {"ok": True, "message": "Opened in your browser"}
+        if app_id == "about" and which == "support" and config.SUPPORT_URL:
+            system.open_external(config.SUPPORT_URL)
+            return {"ok": True, "message": "Opened in your browser"}
         if app_id == "contribute":
             link = self.contribute_links().get(which)
             if not link:
@@ -128,7 +151,7 @@ class Store:
                "home": app["homepage"]}.get(which)
         if which == "report" and config.REPORT_URL:
             url = config.REPORT_URL + "?" + urllib.parse.urlencode(
-                {"title": f"Listing report: {app['id']}", "body": f"Project: https://github.com/{app['id']}\n\nWhat is wrong?\n"})
+                {"template": "report-listing.yml", "title": f"Listing report: {app['id']}", "repo": app["id"]})
         if not url or urllib.parse.urlparse(url).scheme not in ("http", "https"):
             return {"ok": False, "message": "No web link available"}
         system.open_external(url)
@@ -236,8 +259,7 @@ def run(prefer="auto"):
     token = secrets.token_urlsafe(16)
     library.migrate_old_data()
     store = Store()
-    if config.CATALOG_URL and time.time() - store.catalog["generated"] > 86400:
-        store.start_refresh()  # a published list is cheap to download, so keep it current
+    store.refresh_if_old()
     srv = make_server(store, token)
     url = f"http://127.0.0.1:{srv.server_port}/?t={token}"
     threading.Thread(target=srv.serve_forever, daemon=True).start()

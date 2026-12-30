@@ -1,6 +1,6 @@
 # AppImage Vault launch checklist
 
-Version 0.1.1 is an early beta, published as a normal release: an AppImage, .deb, .rpm and Arch package,
+Version 0.1.2 is an early beta, published as a normal release: an AppImage, .deb, .rpm and Arch package,
 with the source archives for the software bundled in the AppImage attached.
 Checks below were done on 2026-11-26 and are not legal advice.
 
@@ -32,10 +32,10 @@ Chosen: GPL-3.0 (`GPL-3.0-only`). The text is in `LICENSE`.
 5. Set `PROJECT_URL` and `REPORT_URL` in `appimagevault/config.py` to turn on the store's buttons.
    Published copies of AppImage Vault get new submissions' names and icons only when the app itself is updated.
 
-## Check the automatic list update
-The store now draws on about 16,000 projects. A full refresh from scratch took hours here, and GitHub
-gives its built-in workflow token a smaller request allowance than a personal login. Expect to adjust
-the update workflow after its first test run.
+## Automatic list update
+"Update app list" scans about 16,000 projects every night. GitHub gives its workflow token a smaller request
+allowance than a personal login, so a run takes hours. After changing the scanner, start it by hand without
+**Publish** and check the saved artifact. GitHub turns the schedule off after 60 days without repository activity.
 
 ## Other people's work
 - The packaged AppImage contains Python, Qt, PySide6 and Chromium (through Qt WebEngine).
@@ -49,9 +49,8 @@ the update workflow after its first test run.
 
 ## Publishing steps (after the above)
 1. Done: the code is on GitHub, without `themes/` or `dist/`.
-2. Run the "Update app list" workflow by hand once and check the result. It has never run on GitHub.
-   Its daily schedule stays off until then.
-3. In `appimagevault/config.py`, set `PROJECT_URL`, `CATALOG_URL` and `REPORT_URL`, then rebuild the AppImage.
+2. Test the "Update app list" workflow by hand, then publish the first list with it before releasing 0.1.2.
+3. Done: the web addresses are set in `appimagevault/config.py`.
 4. Test the downloads on real desktops of other distributions. So far they passed an offscreen self-test in
    clean containers, and the AppImage window stayed open on CachyOS. Linux Mint has not been tested.
    For each new release: update the version, run `packaging/build-appimage.sh` and

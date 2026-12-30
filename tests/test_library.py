@@ -2,7 +2,7 @@ import sys
 import tarfile
 import time
 import re
-import hashlib, io, json, os, re, shutil, tempfile, threading, unittest, urllib.error, urllib.request
+import gzip, hashlib, io, json, os, re, shutil, tempfile, threading, unittest, urllib.error, urllib.request
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -364,6 +364,10 @@ class T(unittest.TestCase):
             remote.parse(data, minimum=2)
         with self.assertRaises(ValueError):
             remote.fetch("http://example.test/catalog.json")
+        packed = lambda *a, **k: io.BytesIO(gzip.compress(data.encode()))
+        self.assertEqual(remote.fetch("https://example.test/c.gz", 1, packed), cat)
+        with mock.patch.object(remote, "LIMIT", 300), self.assertRaisesRegex(ValueError, "large"):
+            remote.fetch("https://example.test/c.gz", 1, lambda *a, **k: io.BytesIO(gzip.compress(b" " * 301)))
 
     def test_other_programs_do_not_get_packaged_libraries(self):
         env = {"LD_LIBRARY_PATH": "/tmp/_MEI/lib", "LD_LIBRARY_PATH_ORIG": "/x/usr/lib/fallback:/opt/lib", "APPDIR": "/x",
