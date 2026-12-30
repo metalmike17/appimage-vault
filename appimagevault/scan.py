@@ -28,7 +28,7 @@ API = "https://api.github.com"
 BASES = ["topic:appimage", "topic:appimages", "topic:linux-app appimage",
          "appimage in:name,description"]
 SLICES = ["stars:>=5000", "stars:1000..4999", "stars:300..999", "stars:100..299",
-          "stars:40..99", "stars:15..39", "stars:5..14"]
+          "stars:40..99", "stars:15..39", "stars:5..14", "stars:3..4", "stars:2", "stars:1"]
 README = ["appimage in:readme stars:>=20000", "appimage in:readme stars:7000..19999",
           "appimage in:readme stars:3000..6999", "appimage in:readme stars:1500..2999",
           "appimage in:readme stars:800..1499", "appimage in:readme stars:500..799"]
@@ -80,7 +80,7 @@ def search(tok, say):
     queries = [f"{b} {s}" for b in BASES for s in SLICES] + README
     for n, q in enumerate(queries, 1):
         for page in range(1, 11):
-            url = f"{API}/search/repositories?per_page=100&page={page}&q=" + urllib.parse.quote(q)
+            url = f"{API}/search/repositories?per_page=100&page={page}&sort=updated&q=" + urllib.parse.quote(q)
             data = _request(url, tok)
             for it in data["items"]:
                 if not it["archived"] and not it["fork"]:

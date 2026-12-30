@@ -213,6 +213,7 @@ ${a.by_developer?'<p class=hint>Submitted by the developer who owns this GitHub 
 ${a.beta?`<p class=warn><b>Beta:</b> ${esc(a.beta)}</p>`:''}
 ${a.community_build?`<p class=warn><b>Community build:</b> this looks like a separate packaging project, so the file may be made by someone other than the app's developer. It is published by ${esc(a.owner)}. Check the project page before you install it.</p>`:''}
 ${a.unofficial&&!a.community_build?'<p class=warn><b>Unofficial:</b> this project’s own description uses the word “unofficial”. Check the project page to see who makes it.</p>':''}
+${a.stars<5?'<p class=warn><b>Little-known project:</b> fewer than 5 people have starred it on GitHub. Look at its source and its developer before you install it.</p>':''}
 ${isOld(a)?'<p class=warn>No newer AppImage release was found in over two years. It may still work, but check whether the project is maintained.</p>':''}
 ${a.namesakes&&a.namesakes.length?`<p class=warn>Other projects use this name: ${a.namesakes.map(esc).join(', ')}. Check that <b>${esc(a.id)}</b> is the one you want.</p>`:''}
 <div class=foot style="flex-wrap:wrap;justify-content:flex-start">${actions(a)}${downloadOnly(a)}</div></section>
