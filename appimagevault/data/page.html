@@ -7,7 +7,7 @@ header{position:sticky;top:0;z-index:5;display:flex;align-items:center;height:72
 #logo{display:flex}#logo svg{width:44px;height:44px}
 h1{margin:0;font:750 23px var(--font);letter-spacing:-.01em;color:#fff}
 .sub{color:var(--dim);font-size:13px}#sum{margin-left:auto;color:var(--dim);font-size:13px}
-button{color:var(--fg);font:550 13px var(--font);padding:7px 15px;border-radius:9px;cursor:pointer;border:1px solid var(--line);background:var(--raise);transition:background .15s,border-color .15s}
+button{color:var(--fg);font:550 13px var(--font);padding:7px 15px;border-radius:9px;cursor:pointer;border:1px solid var(--line);background:var(--raise);transition:background .15s,border-color .15s}button.tip{color:#08171C;background:var(--cyan);border-color:var(--cyan);font-weight:650}button.tip:hover{background:var(--teal-hi);border-color:var(--teal-hi)}
 button:hover{background:#29324A;border-color:#414C66}button:disabled{opacity:.45;cursor:wait}
 button.on{color:#fff;border-color:rgba(69,203,208,.6);background:rgba(69,203,208,.15)}
 button.go{color:#08171C;border-color:transparent;background:linear-gradient(180deg,var(--teal-hi),#2FB4C0);font-weight:650}button.go:hover{background:linear-gradient(180deg,#7BEEE9,#42C4CE);border-color:transparent}
@@ -236,7 +236,7 @@ function homeHtml(){const base=APPS.filter(visible),by=new Map(base.map(a=>[a.id
   +(tiles?`<div class=sechead><div><h2>Start Here</h2><p class=hint>Hand-picked collections for getting started. Not safety reviews.</p></div></div><div class=tiles>${tiles}</div>`:'')
   +section('Well-Known Apps','data-col=known',known)+section('Latest Updates to Well-Known Apps','data-col=known data-sort=new',fresh)}
 function footer(){const on=ST.contribute,b=(k,label)=>`<button data-act=contribute data-which=${k} ${on?'':'disabled'}>${label}${on?'':' · Coming soon'}</button>`;
- $('contribute').innerHTML=`<h2>Contribute</h2><p>AppImage Vault is open source (GPL-3.0). Developers can submit their own AppImage projects. Each submission gets automatic checks and is reviewed by a person before it is added. Review is not a safety guarantee. AppImage Vault is not an official project of the AppImage team.</p><div class=btns>${b('add','Add your app')}${b('help','Help build AppImage Vault')}${b('problem','Report a problem')}</div>`}
+ $('contribute').innerHTML=`<h2>Contribute</h2><p>AppImage Vault is open source (GPL-3.0). Developers can submit their own AppImage projects. Each submission gets automatic checks and is reviewed by a person before it is added. Review is not a safety guarantee. AppImage Vault is not an official project of the AppImage team.</p><div class=btns>${b('add','Add your app')}${b('help','Help build AppImage Vault')}${b('problem','Report a problem')}</div><p style="margin-top:16px">Every feature is free. If AppImage Vault saved you time, you can leave a tip &#9749;</p><div class=btns><button class=tip data-act=about data-which=tip>&#9749; Leave a tip on Ko-fi</button></div>`}
 function render(){footer();const m=location.hash.match(/^#\/app\/(.+)$/),a=m&&BY[decodeURIComponent(m[1])],out=$('out');
  const searching=!!$('q').value.trim(),atHome=tab==='home'&&!searching;
  sidebar();$('pagehead').hidden=true;$('settings').hidden=true;$('contribute').hidden=!!a||!(atHome||tab==='col'||tab in SORTS);

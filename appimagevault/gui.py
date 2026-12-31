@@ -112,6 +112,9 @@ class Store:
         if app_id == "about" and which == "license":
             system.open_external("https://www.gnu.org/licenses/gpl-3.0.html")
             return {"ok": True, "message": "Opened in your browser"}
+        if app_id == "about" and which == "tip":
+            system.open_external("https://ko-fi.com/metalmike17")
+            return {"ok": True, "message": "Opening Ko-fi \u2014 thank you!"}
         if app_id == "contribute":
             link = self.contribute_links().get(which)
             if not link:
